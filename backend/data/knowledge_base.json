@@ -1,0 +1,219 @@
+{
+  "constitution": {
+    "title": "O‘zbekiston Respublikasi Konstitutsiyasi (Yangi tahrir)",
+    "source_url": "https://constitution.uz",
+    "chapters": {
+      "1-bob": {
+        "title": "Davlat suvereniteti (1–6-moddalar)",
+        "articles": [
+          {
+            "article": "1-modda",
+            "text": "O‘zbekiston — boshqaruvning respublika shakliga ega bo‘lgan suveren, demokratik, huquqiy, ijtimoiy va dunyoviy davlatdir.",
+            "summary": "O‘zbekiston mustaqil, xalq hokimiyatchiligiga asoslangan, qonun ustuvor va fuqarolarni ijtimoiy himoya qiluvchi respublikadir.",
+            "keywords": ["suveren", "demokratik", "huquqiy", "ijtimoiy", "dunyoviy", "respublika", "davlat"]
+          },
+          {
+            "article": "4-modda",
+            "text": "O‘zbekiston Respublikasining davlat tili o‘zbek tilidir. O‘zbekiston Respublikasi o‘z hududida istiqomat qiluvchi millat va elatlarning tillari, urf-odatlari va an’analari hurmat qilinishini ta’minlaydi.",
+            "summary": "Davlat tili — o‘zbek tili, shu bilan birga barcha millatlarning tillari va madaniyati qonun bilan himoyalanadi.",
+            "keywords": ["davlat tili", "o‘zbek tili", "millat", "til"]
+          }
+        ]
+      },
+      "2-bob": {
+        "title": "Xalq hokimiyatchiligi (7–14-moddalar)",
+        "articles": [
+          {
+            "article": "7-modda",
+            "text": "Xalq davlat hokimiyatining birdan-bir manbaidir. O‘zbekiston Respublikasida davlat hokimiyati xalq manfaatlarini ko‘zlab va O‘zbekiston Respublikasi Konstitutsiyasi hamda uning asosida qabul qilingan qonunlar vakolat bergan idoralar tomonidangina amalga oshiriladi.",
+            "summary": "Barcha hokimiyat xalqqa tegishli bo‘lib, faqat xalq saylagan yoki qonun vakolat bergan organlar hokimiyatni yuritadi.",
+            "keywords": ["xalq hokimiyati", "manba", "saylov", "referendum"]
+          },
+          {
+            "article": "11-modda",
+            "text": "O‘zbekiston Respublikasi davlat hokimiyatining tizimi — hokimiyatning qonun chiqaruvchi, ijro etuvchi va sud hokimiyatiga bo‘linishi prinsipiga asoslanadi.",
+            "summary": "Davlat hokimiyati uchta mustaqil tarmoqqa bo‘linadi: Qonun chiqaruvchi (Oliy Majlis), Ijro etuvchi (Vazirlar Mahkamasi) va Sud hokimiyati.",
+            "keywords": ["hokimiyat bo‘linishi", "qonun chiqaruvchi", "ijro etuvchi", "sud hokimiyati"]
+          }
+        ]
+      },
+      "3-bob": {
+        "title": "Konstitutsiya va qonunning ustunligi (15–16-moddalar)",
+        "articles": [
+          {
+            "article": "15-modda",
+            "text": "O‘zbekiston Respublikasida O‘zbekiston Respublikasi Konstitutsiyasi va qonunlarining ustunligi so‘zsiz tan olinadi. O‘zbekiston Respublikasi Konstitutsiyasi mamlakatning butun hududida oliy yuridik kuchga ega, to‘g‘ridan-to‘g‘ri amal qiladi va yagona huquqiy makonning asosini tashkil etadi.",
+            "summary": "Konstitutsiya eng oliy yuridik kuchga ega hujjat bo‘lib, barcha qonun va qarorlar unga mos bo‘lishi shart.",
+            "keywords": ["ustunlik", "oliy yuridik kuch", "to‘g‘ridan-to‘g‘ri amal"]
+          }
+        ]
+      },
+      "5-bob": {
+        "title": "Umumiy qoidalar — Inson huquqlari kafolati (19–24-moddalar)",
+        "articles": [
+          {
+            "article": "20-modda",
+            "text": "Inson bilan davlat organlarining o‘zaro munosabatlarida yuzaga keladigan qonunchilikdagi barcha ziddiyatlar va noaniqliklar inson foydasiga talqin etiladi.",
+            "summary": "Qonunda tushunarsiz yoki ikki xil ma’no chiqadigan holat bo‘lsa, qaror har doim fuqaro foydasiga hal qilinadi.",
+            "keywords": ["noaniqlik", "inson foydasi", "davlat organi", "jarima", "soliq", "ypx"]
+          }
+        ]
+      },
+      "7-bob": {
+        "title": "Shaxsiy huquq va erkinliklar (25–35-moddalar)",
+        "articles": [
+          {
+            "article": "27-modda",
+            "text": "Har kim erkinlik va shaxsiy daxlsizlik huquqiga ega. Shaxsni ushlash chog‘ida unga tushunarli tilda uning huquqlari va ushlab turilishi asoslari tushuntirilishi shart.",
+            "summary": "Ushlangan shaxsga darhol sababi va advokat olish huquqi tushuntirilishi shart (Miranda qoidasi).",
+            "keywords": ["shaxsiy daxlsizlik", "ushlash", "advokat", "hibs", "iib"]
+          },
+          {
+            "article": "31-modda",
+            "text": "Har kim uy-joy daxlsizligi huquqiga ega. Uy-joyda tintuv o‘tkazishga faqat qonunga muvofiq va sudning qaroriga asosan yo‘l qo‘yiladi.",
+            "summary": "Sud qarorisiz hech kim uyingizga bostirib kira olmaydi va tintuv o‘tkaza olmaydi.",
+            "keywords": ["uy-joy", "tintuv", "sud qarori", "shaxsiy hayot"]
+          }
+        ]
+      },
+      "9-bob": {
+        "title": "Iqtisodiy, ijtimoiy, madaniy va ekologik huquqlar (41–53-moddalar)",
+        "articles": [
+          {
+            "article": "42-modda",
+            "text": "Har kim munosib mehnat qilish, mehnati uchun adolatli haq olish huquqiga ega. Majburiy mehnat taqiqlanadi.",
+            "summary": "Ish beruvchi oylik maoshni o‘z vaqtida to‘lashi shart, majburiy mehnat taqiqlanadi (MK 333-modda).",
+            "keywords": ["mehnat", "oylik", "ish haqi", "majburiy mehnat", "ishdan bo‘shatish", "ta’til"]
+          },
+          {
+            "article": "47-modda",
+            "text": "Har kim uy-joyli bo‘lish huquqiga ega. Hech kim sudning qarorisiz va qonunga zid tarzda uy-joyidan mahrum etilishi mumkin emas. Uy-joyidan mahrum etilgan mulkdorga uy-joyning qiymati oldindan va bozor qiymatida qoplanishi ta’minlanadi.",
+            "summary": "Sud qarorisiz va bozor narxida oldindan pul to‘lamasdan uyni buzish (snos) mumkin emas.",
+            "keywords": ["uy-joy", "snos", "mulkdor", "bozor qiymati", "ijara", "qo‘shni"]
+          }
+        ]
+      },
+      "10-bob": {
+        "title": "Inson huquq va erkinliklarining kafolatlari (54–58-moddalar)",
+        "articles": [
+          {
+            "article": "55-modda",
+            "text": "Har kimga o‘z huquq va erkinliklarini sud orqali himoya qilish, davlat organlarining qonunga xilof qarorlari, harakatlari va harakatsizligi ustidan sudga shikoyat qilish huquqi kafolatlanadi.",
+            "summary": "Har qanday davlat organi yoki mansabdor shaxsning noqonuniy qarori ustidan sudga shikoyat qilish mumkin.",
+            "keywords": ["sud", "shikoyat", "da’vo", "kafolat", "qarz", "tilxat", "bank"]
+          }
+        ]
+      },
+      "14-bob": {
+        "title": "Oila, bolalar va yoshlar (76–80-moddalar)",
+        "articles": [
+          {
+            "article": "76-modda",
+            "text": "Ota-onalar va ularning o‘rnini bosuvchi shaxslar o‘z farzandlarini voyaga yetguniga qadar boqish, ularning tarbiyasi, ta’lim olishi xususida g‘amxo‘rlik qilishga majburdirlar.",
+            "summary": "Ota-ona farzandi 18 yoshga to‘lgunga qadar aliment va ta’minot berishga majbur (Oila kodeksi 99-modda).",
+            "keywords": ["oila", "aliment", "farzand", "ota-ona", "nikoh"]
+          }
+        ]
+      }
+    }
+  },
+  "grade_8": {
+    "title": "Davlat va huquq asoslari (8-sinf darsligi)",
+    "source_url": "https://lex.uz",
+    "chapters": {
+      "1-bob": {
+        "title": "Davlat va huquqning kelib chiqishi hamda mohiyati",
+        "topics": [
+          {
+            "topic": "Davlat tushunchasi va belgilari",
+            "content": "Davlat — ma’lum bir hududda yashovchi aholini yagona hokimiyat ostida birlashtiruvchi siyosiy tashkilot. Davlatning asosiy belgilari: hudud, aholi, ommaviy hokimiyat, suverenitet, soliqlar tizimi va huquq (qonunlar).",
+            "keywords": ["davlat belgilari", "suverenitet", "soliq", "hudud", "8-sinf"]
+          },
+          {
+            "topic": "Huquq normalari va axloq qoidalari",
+            "content": "Huquq normasi — davlat tomonidan o‘rnatiladigan va majburiy kuch bilan ta’minlanadigan umumiy xulq-atvor qoidasi. Axloq normalari esa jamoatchilik fikri va vijdon orqali tartibga solinadi.",
+            "keywords": ["huquq normasi", "axloq", "sanksiya", "gipoteza", "dispozitsiya"]
+          }
+        ]
+      },
+      "2-bob": {
+        "title": "Huquq tizimi va huquqiy munosabatlar",
+        "topics": [
+          {
+            "topic": "Huquqiy munosabat tarkibi",
+            "content": "Huquqiy munosabat 3 elementdan iborat: Subyekt (ishtirokchilar), Obyekt (nima sababdan munosabatga kirishilgani) va Mazmun (subyektiv huquq va yuridik majburiyatlar). Huquq layoqati tug‘ilgan paytdan, muomala layoqati to‘liq 18 yoshdan boshlanadi.",
+            "keywords": ["huquq layoqati", "muomala layoqati", "subyekt", "obyekt", "18 yosh"]
+          }
+        ]
+      }
+    }
+  },
+  "grade_9": {
+    "title": "Konstitutsiyaviy huquq asoslari (9-sinf darsligi)",
+    "source_url": "https://constitution.uz",
+    "chapters": {
+      "1-bob": {
+        "title": "O‘zbekiston Respublikasi Konstitutsiyaviy tuzumi asoslari",
+        "topics": [
+          {
+            "topic": "Konstitutsiya tarixi va tuzilishi",
+            "content": "O‘zbekiston Respublikasi Konstitutsiyasi 1992-yil 8-dekabrda qabul qilingan. 2023-yil 30-apreldagi umumxalq referendumida yangi tahrirdagi Konstitutsiya (6 bo‘lim, 27 bob, 155 modda) qabul qilindi.",
+            "keywords": ["8-dekabr", "30-aprel", "referendum", "155 modda", "27 bob", "9-sinf"]
+          }
+        ]
+      },
+      "2-bob": {
+        "title": "Davlat hokimiyati organlari tizimi",
+        "topics": [
+          {
+            "topic": "Oliy Majlis, Prezident va Vazirlar Mahkamasi",
+            "content": "Oliy Majlis ikki palatadan (Qonunchilik palatasi — 150 deputat va Senat — 65 senator) iborat. O‘zbekiston Respublikasi Prezidenti 7 yil muddatga saylanadi. Vazirlar Mahkamasi ijro etuvchi hokimiyatni amalga oshiradi.",
+            "keywords": ["oliy majlis", "senat", "qonunchilik palatasi", "prezident", "vazirlar mahkamasi"]
+          }
+        ]
+      }
+    }
+  },
+  "grade_10": {
+    "title": "Davlat va huquq asoslari (10-sinf darsligi)",
+    "source_url": "https://lex.uz",
+    "chapters": {
+      "1-bob": {
+        "title": "Fuqarolik va Mehnat huquqi asoslari",
+        "topics": [
+          {
+            "topic": "Bitimlar, shartnomalar va mulk huquqi",
+            "content": "Fuqarolik kodeksiga ko‘ra, mulkdor o‘z mol-mulkiga egalik qilish, undan foydalanish va uni tasarruf etish huquqiga ega. 14 yoshdan 18 yoshgacha bo‘lgan voyaga yetmaganlar ota-onasi roziligi bilan bitim tuzadi.",
+            "keywords": ["mulk huquqi", "egalik", "foydalanish", "tasarruf", "bitim", "10-sinf"]
+          },
+          {
+            "topic": "Voyaga yetmaganlar mehnati",
+            "content": "Mehnat kodeksiga binoan ishga qabul qilishga 16 yoshdan (ota-ona roziligi bilan yengil ishlarga 15 yoshdan) yo‘l qo‘yiladi. 18 yoshga to‘lmagan xodimlar tungi ishlarga va og‘ir mehnatga jalb etilmaydi.",
+            "keywords": ["16 yosh", "15 yosh", "voyaga yetmaganlar mehnati", "mehnat shartnomasi"]
+          }
+        ]
+      }
+    }
+  },
+  "grade_11": {
+    "title": "Davlat va huquq asoslari (11-sinf darsligi)",
+    "source_url": "https://lex.uz",
+    "chapters": {
+      "1-bob": {
+        "title": "Ma’muriy, Jinoyat va Xalqaro huquq asoslari",
+        "topics": [
+          {
+            "topic": "Ma’muriy huquqbuzarlik va jazo turlari",
+            "content": "Ma’muriy javobgarlik 16 yoshga to‘lgan shaxslarga nisbatan qo‘llaniladi. Ma’muriy jazo turlari: jarima, maxsus huquqdan mahrum qilish, ma’muriy qamoq (15 sutkagacha) va boshqalar.",
+            "keywords": ["ma’muriy javobgarlik", "16 yosh", "15 sutka", "mjtk", "11-sinf"]
+          },
+          {
+            "topic": "Jinoyat tushunchasi va jinoiy javobgarlik yoshi",
+            "content": "Jinoyat kodeksiga ko‘ra, umumiy jinoiy javobgarlik 16 yoshdan, ayrim og‘ir jinoyatlar (qasddan odam o‘ldirish — 13 yosh, o‘g‘rilik, talonchilik, bosqinchilik — 14 yosh) uchun ertaroq boshlanadi. Aybsizlik prezumpsiyasi (Konstitutsiya 28-modda) — sud hukmi qonuniy kuchga kirmaguncha shaxs aybsiz hisoblanadi.",
+            "keywords": ["jinoyat", "14 yosh", "13 yosh", "aybsizlik prezumpsiyasi", "28-modda"]
+          }
+        ]
+      }
+    }
+  }
+}

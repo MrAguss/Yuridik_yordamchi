@@ -1,0 +1,9 @@
+{
+  "name": "lexpro-knowledge-quiz",
+  "version": "1.0.0",
+  "description": "Yurist Yordamchi - Huquqiy Baza, Darsliklar va Testlar moduli",
+  "dependencies": {
+    "mammoth": "^1.8.0",
+    "pdf-parse": "^1.1.1"
+  }
+}
