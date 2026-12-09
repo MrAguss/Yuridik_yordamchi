@@ -240,13 +240,14 @@ def _pcm_to_wav(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
 def generate_speech_ai(text: str, voice: str = "female") -> dict:
     """2-AI: 2 ta API kalit orqali matnni tabiiy inson ovoziga aylantiradi."""
     voice_name = "Aoede" if voice == "female" else "Puck"
+    clean_text = re.sub(r"[*_`#]+", "", text or "").strip()[:750]
 
     for idx, api_key in enumerate(get_gemini_keys(), start=1):
         try:
             client = genai.Client(api_key=api_key)
             resp = client.models.generate_content(
                 model="gemini-2.5-flash-preview-tts",
-                contents=text[:1500],
+                contents=clean_text,
                 config=types.GenerateContentConfig(
                     response_modalities=["AUDIO"],
                     speech_config=types.SpeechConfig(

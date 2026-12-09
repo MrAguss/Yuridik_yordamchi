@@ -824,22 +824,22 @@ function renderLawsList() {
     container.innerHTML = list.map((l, idx) => {
         const safeUrl = /^https?:\/\//i.test(l.url || "") ? escapeHtml(l.url) : "https://lex.uz";
         return `
-        <div class="glass-card rounded-3xl p-5 space-y-3 shadow-sm border-2 border-stone-200/80 hover:border-emerald-300 transition">
+        <div class="glass-card rounded-3xl p-5 space-y-3 shadow-sm border border-stone-200 hover:border-brand-secondary transition">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm">${escapeHtml(l.article)}</span>
-                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">${escapeHtml(l.code)}</span>
+                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-brand-primary text-white">${escapeHtml(l.article)}</span>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-slate-600">${escapeHtml(l.code)}</span>
             </div>
             <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(l.title)}</h4>
-            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-950 text-xs leading-relaxed shadow-sm">
-                <span class="font-extrabold">💡 SODDA TILDA:</span> ${escapeHtml(l.simple)}
+            <div class="p-3.5 rounded-2xl bg-stone-100 border border-stone-200/90 text-slate-800 text-xs leading-relaxed">
+                <span class="font-extrabold text-brand-secondary">💡 Sodda tilda:</span> ${escapeHtml(l.simple)}
             </div>
             <details class="text-xs text-slate-500">
-                <summary class="cursor-pointer font-bold hover:text-indigo-600 select-none">📜 Rasmiy matnni ko‘rish</summary>
-                <p class="mt-2 italic leading-relaxed border-l-2 border-indigo-400 pl-3 text-slate-600">"${escapeHtml(l.official)}"</p>
+                <summary class="cursor-pointer font-bold hover:text-brand-secondary select-none">📜 Rasmiy matnni ko‘rish</summary>
+                <p class="mt-2 italic leading-relaxed border-l-2 border-brand-secondary pl-3 text-slate-600">"${escapeHtml(l.official)}"</p>
             </details>
             <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-xs shadow-sm">🔊 Ovozli eshitish</button>
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs shadow-sm">🔗 Lex.uz rasmiy matni</a>
+                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-800 font-bold text-xs transition">🔊 Ovozli eshitish</button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs transition">🔗 Lex.uz rasmiy matni</a>
             </div>
         </div>
     `;
@@ -867,29 +867,109 @@ function closeSOSModal() { document.getElementById("sos-modal").classList.add("h
 
 function renderProfile() {
     const u = StorageManager.getUser();
+    const stats = (window.LegalGames && LegalGames.getStats) ? LegalGames.getStats() : { xp: 0, gamesPlayed: 0 };
+    const rank = (window.LegalGames && LegalGames.getRank) ? LegalGames.getRank(stats.xp) : { title: "Tinglovchi", icon: "🎓" };
+    const ranksList = [
+        { min: 0, title: "Tinglovchi" },
+        { min: 100, title: "Stajyor Yurist" },
+        { min: 300, title: "Advokat" },
+        { min: 600, title: "Prokuror" },
+        { min: 1000, title: "Oliy Sudya" }
+    ];
+    const nextR = ranksList.find(r => stats.xp < r.min);
+    const curR = [...ranksList].reverse().find(r => stats.xp >= r.min) || ranksList[0];
+    const pct = nextR ? Math.min(100, Math.max(6, Math.round(((stats.xp - curR.min) / (nextR.min - curR.min)) * 100))) : 100;
+
+    const fullName = u && u.fio ? u.fio : "Mehmon foydalanuvchi";
+    const initials = fullName.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "YY";
+
     const card = document.getElementById("profile-card");
-    if (!u) {
+    if (card) {
         card.innerHTML = `
-            <div class="space-y-2.5">
-                <h3 class="font-extrabold text-base">Mehmon rejimi</h3>
-                <p class="text-xs text-slate-400">Hozircha shaxsiy profil yaratilmagan. Rasmiy A4 arizalarni avtomatik to‘ldirish va elektron imzo qo‘yish uchun profil yaratishingiz mumkin.</p>
-                <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-xs">🔐 Shaxsiy profil va imzo yaratish</button>
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-primary text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">${escapeHtml(initials)}</div>
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(fullName)}</h3>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">${rank.icon} ${rank.title}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700">${stats.xp} XP</span>
+                        </div>
+                    </div>
+                </div>
+                ${u ? `<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold shrink-0">${u.isAdult ? "Face ID ✓" : "Tasdiqlangan"}</span>` : `<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold shrink-0">Mehmon</span>`}
             </div>
-        `;
-    } else {
-        card.innerHTML = `
-            <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-base">${escapeHtml(u.fio)}</h3>
-                <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">${u.isAdult ? "Face ID ✓" : "Voyaga yetmagan"}</span>
+            <div class="space-y-1.5 pt-2">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                    <span>Keyingi daraja: ${nextR ? `${nextR.title} (${nextR.min} XP)` : "Maksimal unvon!"}</span>
+                    <span>⚡ ${stats.gamesPlayed || 0} o‘yin</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                    <div class="h-full bg-blue-600 transition-all duration-500" style="width:${pct}%"></div>
+                </div>
             </div>
-            <p class="text-xs text-slate-400">Hujjat: <strong>${escapeHtml(u.docNumber)}</strong> | Tel: ${escapeHtml(u.phone)}</p>
-            <p class="text-xs text-slate-400">Manzil: ${escapeHtml(u.address)}</p>
+            ${u ? `<div class="text-xs text-slate-500 pt-1 space-y-0.5"><div>Hujjat: <strong class="text-slate-800">${escapeHtml(u.docNumber || "—")}</strong> • Tel: ${escapeHtml(u.phone || "—")}</div><div>Manzil: ${escapeHtml(u.address || "—")}</div></div>` : ""}
         `;
     }
+
+    const authCard = document.getElementById("profile-auth-card");
+    if (authCard) {
+        if (!u) {
+            authCard.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h4 class="font-extrabold text-sm text-slate-900">🔐 Mehmon rejimi • Elektron Imzo</h4>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-500">Hozircha profil yaratilmagan</span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">Rasmiy A4 arizalarni avtomatik to‘ldirish, saqlash va elektron imzo qo‘yish uchun shaxsiy profilni faollashtiring.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-sm">🔐 Shaxsiy profil va imzo yaratish</button>
+                    </div>
+                </div>
+            `;
+        } else {
+            authCard.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h4 class="font-extrabold text-sm text-slate-900">✅ Shaxsiy profil va E-IMZO faol</h4>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">Qurilmada saqlangan</span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">A4 arizalarda sizning ma’lumotlaringiz va elektron imzoingiz avtomatik qo‘llaniladi.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="typeof openProfileEditModal==='function' && openProfileEditModal()" class="ripple-btn px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-800 font-bold text-xs">✏️ Ma’lumotlarni tahrirlash</button>
+                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs">✍️ Imzo / PIN yangilash</button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
     const docs = StorageManager.getDocuments();
-    document.getElementById("saved-docs-list").innerHTML = docs.length
-        ? docs.map(d => `<div class="p-2.5 rounded-xl bg-slate-900/70 flex justify-between"><span>📄 ${escapeHtml(d.title)}</span><span class="text-amber-400">Muddat: ${escapeHtml(d.deadlineDate)}</span></div>`).join("")
-        : `<p class="text-slate-500">Hozircha yaratilgan hujjatlar yo‘q.</p>`;
+    let chatsCount = 1;
+    try {
+        const rawChats = localStorage.getItem("lexpro_chat_sessions_v1");
+        const arr = rawChats ? JSON.parse(rawChats) : [];
+        if (Array.isArray(arr) && arr.length) chatsCount = arr.length;
+    } catch {}
+
+    const pDocs = document.getElementById("prof-kpi-docs");
+    const pChats = document.getElementById("prof-kpi-chats");
+    const pXp = document.getElementById("prof-kpi-xp");
+    if (pDocs) pDocs.textContent = `${docs.length} ta`;
+    if (pChats) pChats.textContent = `${chatsCount} ta`;
+    if (pXp) pXp.textContent = `${stats.xp} XP`;
+
+    const savedBox = document.getElementById("saved-docs-list");
+    if (savedBox) {
+        savedBox.innerHTML = docs.length
+            ? docs.map((d, i) => `
+                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-800 truncate">${i + 1}. ${escapeHtml(d.title)}</span>
+                    <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800">Muddat: ${escapeHtml(d.deadlineDate)}</span>
+                </div>
+            `).join("")
+            : `<p class="text-slate-400 text-center py-4">Hozircha yaratilgan hujjatlar yo‘q.</p>`;
+    }
 }
 
 function eraseAllUserData() {
