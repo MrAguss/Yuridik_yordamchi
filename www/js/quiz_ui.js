@@ -78,22 +78,35 @@ function openQuizModal() {
 
 function closeQuizModal() {
     clearQuizTimers();
+    if (window.LegalGames && typeof window.LegalGames.stopAllTimers === "function") {
+        window.LegalGames.stopAllTimers();
+    }
     document.getElementById("lexpro-quiz-modal")?.classList.add("hidden");
 }
 
 function renderQuizSetup(modal) {
     clearQuizTimers();
+    if (window.LegalGames && typeof window.LegalGames.stopAllTimers === "function") {
+        window.LegalGames.stopAllTimers();
+    }
     const bookOptions = QUIZ_BOOKS.map((b, i) => `<option value="${i}">${escapeQuizHtml(b.title)}</option>`).join("");
     const chapOptions = QUIZ_BOOKS[0].chapters.map(c => `<option value="${escapeQuizHtml(c)}">${escapeQuizHtml(c)}</option>`).join("");
-
-    modal.innerHTML = `
-        <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-emerald-500/30 p-6 text-slate-100 shadow-2xl space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+    const modeHeader = window.LegalGames
+        ? window.LegalGames.renderModeHeader("quiz")
+        : `<div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
                     <h2 class="text-lg font-extrabold text-emerald-400">📚 Huquqiy Testlar va Tayyorgarlik</h2>
                     <p class="text-xs text-slate-400">Abituriyentlar, talabalar va fuqarolar uchun</p>
                 </div>
                 <button onclick="closeQuizModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 font-bold">✕</button>
+            </div>`;
+
+    modal.innerHTML = `
+        <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-emerald-500/30 p-6 text-slate-100 shadow-2xl space-y-5">
+            ${modeHeader}
+            <div>
+                <h2 class="text-base font-extrabold text-emerald-400">📚 Huquqiy Testlar va Tayyorgarlik</h2>
+                <p class="text-xs text-slate-400">Abituriyentlar, talabalar va fuqarolar uchun</p>
             </div>
 
             <div class="space-y-3">
@@ -261,6 +274,10 @@ function finishQuiz() {
     const modal = document.getElementById("lexpro-quiz-modal");
     const total = quizState.questions.length;
     const percent = total ? Math.round((quizState.score / total) * 100) : 0;
+    const earnedXp = quizState.score * 10;
+    if (window.LegalGames && typeof window.LegalGames.addXP === "function") {
+        window.LegalGames.addXP(earnedXp, { gameCompleted: true });
+    }
 
     const reviewHtml = quizState.questions.map((qObj, i) => {
         const uAns = quizState.userAnswers[i];
@@ -281,14 +298,16 @@ function finishQuiz() {
         <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-emerald-500/40 p-6 text-slate-100 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="text-center space-y-1">
                 <div class="text-3xl font-black text-emerald-400">${quizState.score} / ${total} (${percent}%)</div>
+                <div class="text-xs font-bold text-amber-300">+${earnedXp} XP qo‘shildi!</div>
                 <div class="text-xs text-slate-400">Test yakunlandi! Quyida har bir savolning qonuniy izohi bilan tanishing:</div>
             </div>
 
             <div class="space-y-2.5">${reviewHtml}</div>
 
-            <div class="flex gap-2 pt-2">
+            <div class="flex flex-wrap gap-2 pt-2">
                 <button onclick="renderQuizSetup(document.getElementById('lexpro-quiz-modal'))" class="flex-1 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs">🔄 Qayta ishlash</button>
-                <button onclick="closeQuizModal()" class="flex-1 py-3 rounded-2xl bg-slate-800 text-slate-200 font-bold text-xs">Yopish</button>
+                <button onclick="window.LegalGames && LegalGames.renderHub()" class="flex-1 py-3 rounded-2xl bg-amber-400 text-slate-950 font-bold text-xs">🎮 O‘yinlar</button>
+                <button onclick="closeQuizModal()" class="py-3 px-4 rounded-2xl bg-slate-800 text-slate-200 font-bold text-xs">Yopish</button>
             </div>
         </div>
     `;

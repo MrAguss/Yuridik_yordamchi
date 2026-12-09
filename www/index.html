@@ -179,6 +179,10 @@
                         <i data-lucide="award" class="w-3.5 h-3.5"></i>
                         <span>Testlar</span>
                     </button>
+                    <button id="sidebar-games-btn" type="button" onclick="openQuizModal(); window.LegalGames && LegalGames.renderHub()" class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-amber-700 bg-amber-100/80 hover:bg-amber-200 transition-all">
+                        <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
+                        <span>O‘yinlar</span>
+                    </button>
                     <button onclick="switchTab('profile')" class="nav-item px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-all" data-tab="profile">
                         <i data-lucide="user" class="w-3.5 h-3.5"></i>
                         <span data-i18n="nav_profile">Profil</span>
@@ -258,8 +262,8 @@
                     <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center">
                         <i data-lucide="award" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-extrabold text-sm text-slate-900">Huquqiy Testlar (Quiz)</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Abituriyentlar va talabalar uchun AI tuzadigan jonli testlar va izohlar.</p>
+                    <h3 class="font-extrabold text-sm text-slate-900">Huquqiy Testlar va O‘yinlar</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Abituriyentlar va talabalar uchun AI testlar, Sudya simulyatori, Blits va huquqiy o‘yinlar.</p>
                 </button>
             </section>
 
@@ -546,7 +550,8 @@
     <script src="./js/chat_docs.js"></script>
     <script src="./js/laws_db.js"></script>
     <script src="./js/quiz_module.js"></script>
-    <script src="./js/quiz_ui.js"></script>
+    <script src="./js/legal_games.js?v=2"></script>
+    <script src="./js/quiz_ui.js?v=2"></script>
     <script src="./js/admin_gate.js"></script>
 </body>
 </html>
