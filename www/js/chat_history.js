@@ -78,21 +78,44 @@
         const bar = document.getElementById("chat-history-list");
         if (!bar) return;
         const { sessions, active } = ensureActiveSession();
+        const searchEl = document.getElementById("chat-history-search");
+        const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+        const filtered = query
+            ? sessions.filter(s => (s.title || "").toLowerCase().includes(query))
+            : sessions;
 
-        bar.innerHTML = sessions.map(s => {
+        if (!filtered.length) {
+            bar.innerHTML = `<div class="px-2.5 py-3 text-xs text-slate-400">Mos suhbat topilmadi</div>`;
+            return;
+        }
+
+        bar.innerHTML = filtered.map(s => {
             const isActive = s.id === active.id;
-            const count = s.messages.length;
             return `
-                <div onclick="ChatHistory.selectChat('${s.id}')" class="group shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl border cursor-pointer transition max-w-[210px] ${isActive ? "bg-brand-primary text-white border-brand-primary shadow-sm" : "glass-card text-slate-700 hover:border-brand-secondary"}">
-                    <span class="text-xs">💬</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold truncate">${esc(s.title)}</div>
-                        <div class="text-[10px] ${isActive ? "text-slate-300" : "text-slate-400"}">${count} xabar</div>
-                    </div>
-                    <button type="button" onclick="ChatHistory.deleteChat('${s.id}', event)" title="O‘chirish" class="w-5 h-5 rounded-lg flex items-center justify-center text-[10px] opacity-70 hover:opacity-100 ${isActive ? "hover:bg-white/20 text-white" : "hover:bg-rose-100 text-rose-500"}">✕</button>
+                <div onclick="ChatHistory.selectChat('${s.id}')" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer transition ${isActive ? "bg-brand-primary text-white font-bold shadow-sm" : "text-slate-700 hover:bg-stone-100 font-medium"}">
+                    <span class="text-xs truncate flex-1">${esc(s.title)}</span>
+                    <button type="button" onclick="ChatHistory.deleteChat('${s.id}', event)" title="O‘chirish" class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition shrink-0 ${isActive ? "hover:bg-white/20 text-white" : "hover:bg-rose-100 text-rose-500"}">✕</button>
                 </div>
             `;
         }).join("");
+    }
+
+    function toggleSearch() {
+        const el = document.getElementById("chat-history-search");
+        if (!el) return;
+        el.classList.toggle("hidden");
+        if (!el.classList.contains("hidden")) el.focus();
+        else {
+            el.value = "";
+            renderHistoryBar();
+        }
+    }
+
+    function toggleMobileSidebar() {
+        const panel = document.getElementById("chat-sidebar-panel");
+        if (!panel) return;
+        panel.classList.toggle("hidden");
+        panel.classList.toggle("flex");
     }
 
     function renderWelcomeCard() {
@@ -243,6 +266,8 @@
         appendMessage,
         getRecentHistory,
         renderHistoryBar,
-        renderActiveMessages
+        renderActiveMessages,
+        toggleSearch,
+        toggleMobileSidebar
     };
 })();
