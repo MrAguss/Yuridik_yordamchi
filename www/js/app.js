@@ -882,33 +882,37 @@ function renderProfile() {
 
     const fullName = u && u.fio ? u.fio : "Mehmon foydalanuvchi";
     const initials = fullName.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "YY";
+    const userCode = u && u.createdAt ? `#YY-${String(new Date(u.createdAt).getTime()).slice(-4)}` : "#YY-9042";
 
     const card = document.getElementById("profile-card");
     if (card) {
         card.innerHTML = `
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-brand-primary text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">${escapeHtml(initials)}</div>
+                    <div class="w-12 h-12 rounded-full bg-stone-100 border border-stone-200 text-slate-700 flex items-center justify-center font-extrabold text-sm shadow-inner shrink-0">${escapeHtml(initials)}</div>
                     <div>
                         <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(fullName)}</h3>
                         <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">${rank.icon} ${rank.title}</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700">${stats.xp} XP</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">${rank.title}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700">${stats.xp} XP</span>
                         </div>
                     </div>
                 </div>
-                ${u ? `<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold shrink-0">${u.isAdult ? "Face ID ✓" : "Tasdiqlangan"}</span>` : `<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold shrink-0">Mehmon</span>`}
+                <span class="text-[11px] font-mono font-semibold text-slate-400">${userCode}</span>
             </div>
-            <div class="space-y-1.5 pt-2">
+            <div class="space-y-1.5 pt-1">
                 <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                    <span>Keyingi daraja: ${nextR ? `${nextR.title} (${nextR.min} XP)` : "Maksimal unvon!"}</span>
-                    <span>⚡ ${stats.gamesPlayed || 0} o‘yin</span>
+                    <span>Keyingi daraja: ${nextR ? `${nextR.title} (${nextR.min} XP gacha)` : "Maksimal unvon!"}</span>
+                    <span>🔥 ${stats.gamesPlayed || 0} ta faollik</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
                     <div class="h-full bg-blue-600 transition-all duration-500" style="width:${pct}%"></div>
                 </div>
             </div>
             ${u ? `<div class="text-xs text-slate-500 pt-1 space-y-0.5"><div>Hujjat: <strong class="text-slate-800">${escapeHtml(u.docNumber || "—")}</strong> • Tel: ${escapeHtml(u.phone || "—")}</div><div>Manzil: ${escapeHtml(u.address || "—")}</div></div>` : ""}
+            <div class="pt-1">
+                <button type="button" onclick="typeof openProfileEditModal==='function' ? openProfileEditModal() : openProfileRegistration()" class="px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700">✏️ Ma’lumotlarni tahrirlash</button>
+            </div>
         `;
     }
 
@@ -916,28 +920,28 @@ function renderProfile() {
     if (authCard) {
         if (!u) {
             authCard.innerHTML = `
-                <div class="space-y-2.5">
+                <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <h4 class="font-extrabold text-sm text-slate-900">🔐 Mehmon rejimi • Elektron Imzo</h4>
-                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-500">Hozircha profil yaratilmagan</span>
+                        <h4 class="font-extrabold text-sm text-slate-900">🔐 Mehmon rejimi • Kirish va Elektron Imzo</h4>
                     </div>
-                    <p class="text-xs text-slate-500 leading-relaxed">Rasmiy A4 arizalarni avtomatik to‘ldirish, saqlash va elektron imzo qo‘yish uchun shaxsiy profilni faollashtiring.</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">Hozircha shaxsiy profil to‘liq tasdiqlanmagan. Arizalarni avtomatik to‘ldirish, saqlash va E-IMZO bilan imzolash uchun profilni faollashtiring.</p>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-sm">🔐 Shaxsiy profil va imzo yaratish</button>
+                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-sm">👤 Shaxsiy profil va imzo yaratish</button>
+                        <button type="button" onclick="openDocSignModal()" class="ripple-btn px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 font-bold text-xs">🔑 E-IMZO kalitini biriktirish</button>
                     </div>
                 </div>
             `;
         } else {
             authCard.innerHTML = `
-                <div class="space-y-2.5">
+                <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <h4 class="font-extrabold text-sm text-slate-900">✅ Shaxsiy profil va E-IMZO faol</h4>
-                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">Qurilmada saqlangan</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">${u.isAdult ? "Face ID ✓" : "Tasdiqlangan"}</span>
                     </div>
                     <p class="text-xs text-slate-500 leading-relaxed">A4 arizalarda sizning ma’lumotlaringiz va elektron imzoingiz avtomatik qo‘llaniladi.</p>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button type="button" onclick="typeof openProfileEditModal==='function' && openProfileEditModal()" class="ripple-btn px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-800 font-bold text-xs">✏️ Ma’lumotlarni tahrirlash</button>
-                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs">✍️ Imzo / PIN yangilash</button>
+                        <button type="button" onclick="openProfileRegistration()" class="ripple-btn px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">✍️ Imzo / PIN yangilash</button>
+                        <button type="button" onclick="openDocSignModal()" class="ripple-btn px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 font-bold text-xs">🔑 E-IMZO kalitini biriktirish</button>
                     </div>
                 </div>
             `;
@@ -955,20 +959,37 @@ function renderProfile() {
     const pDocs = document.getElementById("prof-kpi-docs");
     const pChats = document.getElementById("prof-kpi-chats");
     const pXp = document.getElementById("prof-kpi-xp");
-    if (pDocs) pDocs.textContent = `${docs.length} ta`;
-    if (pChats) pChats.textContent = `${chatsCount} ta`;
+    if (pDocs) pDocs.textContent = `${docs.length} ta ariza`;
+    if (pChats) pChats.textContent = `${chatsCount} ta maslahat`;
     if (pXp) pXp.textContent = `${stats.xp} XP`;
 
     const savedBox = document.getElementById("saved-docs-list");
     if (savedBox) {
-        savedBox.innerHTML = docs.length
-            ? docs.map((d, i) => `
-                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
-                    <span class="font-bold text-slate-800 truncate">${i + 1}. ${escapeHtml(d.title)}</span>
-                    <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800">Muddat: ${escapeHtml(d.deadlineDate)}</span>
-                </div>
-            `).join("")
-            : `<p class="text-slate-400 text-center py-4">Hozircha yaratilgan hujjatlar yo‘q.</p>`;
+        if (!docs.length) {
+            savedBox.innerHTML = `<p class="text-slate-400 text-center py-6">Hozircha yaratilgan hujjatlar yo‘q.</p>`;
+        } else {
+            savedBox.innerHTML = `
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-[11px] text-slate-400 border-b border-stone-200">
+                            <th class="pb-2 font-semibold">Hujjatlar</th>
+                            <th class="pb-2 font-semibold">Status</th>
+                            <th class="pb-2 font-semibold text-right">Muddat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        ${docs.slice(0, 5).map((d, i) => `
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold text-slate-800 truncate max-w-[180px]">${i + 1}. ${escapeHtml(d.title)}</td>
+                                <td class="py-2.5 pr-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700">${escapeHtml(d.status || "Tayyor")}</span></td>
+                                <td class="py-2.5 text-right text-slate-500 whitespace-nowrap">${escapeHtml(d.deadlineDate)}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+                <div class="pt-2"><button type="button" onclick="switchTab('docs')" class="text-xs font-bold text-blue-600 hover:underline">Barcha hujjatlarni ko‘rish →</button></div>
+            `;
+        }
     }
 }
 
