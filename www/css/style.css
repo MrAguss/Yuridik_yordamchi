@@ -6,10 +6,10 @@
     --brand-accent: #D97706;       /* Warm Gold */
     --brand-accent-soft: #FEF3C7;
     --brand-badge-text: #92400E;
-    --hero-gradient: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
-    --bg-main: #F6F5F1;            /* Warm Editorial Canvas */
+    --hero-gradient: linear-gradient(135deg, #4F46E5 0%, #9333EA 52%, #F97316 100%);
+    --bg-main: #F8FAFC;            /* Clean Light Canvas */
     --bg-card: #FFFFFF;
-    --border-soft: #E5E2DC;
+    --border-soft: #E2E8F0;
     --text-main: #0F172A;
     --text-muted: #475569;
 }
@@ -20,7 +20,7 @@ body.theme-emerald {
     --brand-accent: #059669;
     --brand-accent-soft: #D1FAE5;
     --brand-badge-text: #065F46;
-    --hero-gradient: linear-gradient(135deg, #022C22 0%, #065F46 100%);
+    --hero-gradient: linear-gradient(135deg, #059669 0%, #0D9488 50%, #3B82F6 100%);
 }
 
 body.dark-mode {

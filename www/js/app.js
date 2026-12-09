@@ -286,19 +286,29 @@ function updateDashboardMetrics() {
 
         const docsEl = document.getElementById("kpi-docs-count");
         const chatsEl = document.getElementById("kpi-chats-count");
-        const lawsEl = document.getElementById("kpi-laws-count");
-        const xpEl = document.getElementById("kpi-xp-count");
-        const rankEl = document.getElementById("kpi-rank-label");
+        const dashXpText = document.getElementById("dash-xp-text");
+        const dashXpNext = document.getElementById("dash-xp-next");
+        const dashXpBar = document.getElementById("dash-xp-bar");
         const sideName = document.getElementById("sidebar-user-name");
         const sideXp = document.getElementById("sidebar-user-xp");
 
-        if (docsEl) docsEl.textContent = `${docs.length} ta`;
-        if (chatsEl) chatsEl.textContent = `${chatsCount} ta`;
-        if (lawsEl && typeof LEXPRO_DATA !== "undefined") {
-            lawsEl.textContent = `${(LEXPRO_DATA.laws?.length || 0) + (LEXPRO_DATA.templates?.length || 0)}+`;
-        }
-        if (xpEl) xpEl.textContent = `${stats.xp} XP`;
-        if (rankEl) rankEl.textContent = `${rank.icon} ${rank.title}`;
+        if (docsEl) docsEl.textContent = `📄 ${docs.length} ta hujjat`;
+        if (chatsEl) chatsEl.textContent = `💬 ${chatsCount} ta chat`;
+        if (dashXpText) dashXpText.textContent = `Sizning darajangiz: ${rank.icon} ${rank.title} (${stats.xp} XP)`;
+
+        const ranksList = [
+            { min: 0, title: "Tinglovchi" },
+            { min: 100, title: "Stajyor Yurist" },
+            { min: 300, title: "Advokat" },
+            { min: 600, title: "Prokuror" },
+            { min: 1000, title: "Oliy Sudya" }
+        ];
+        const nextR = ranksList.find(r => stats.xp < r.min);
+        const curR = [...ranksList].reverse().find(r => stats.xp >= r.min) || ranksList[0];
+        const pct = nextR ? Math.min(100, Math.max(6, Math.round(((stats.xp - curR.min) / (nextR.min - curR.min)) * 100))) : 100;
+        if (dashXpNext) dashXpNext.textContent = nextR ? `Keyingi: ${nextR.title} (${nextR.min} XP)` : "Maksimal unvon!";
+        if (dashXpBar) dashXpBar.style.width = `${pct}%`;
+
         if (sideName) sideName.textContent = (user && (user.firstname || user.fio)) ? (user.firstname || user.fio) : "Foydalanuvchi";
         if (sideXp) sideXp.textContent = `⚡ ${stats.xp} XP • ${rank.title}`;
 
@@ -771,22 +781,22 @@ function renderLawsList() {
     container.innerHTML = list.map((l, idx) => {
         const safeUrl = /^https?:\/\//i.test(l.url || "") ? escapeHtml(l.url) : "https://lex.uz";
         return `
-        <div class="glass-card rounded-3xl p-5 space-y-3 shadow-sm">
+        <div class="glass-card rounded-3xl p-5 space-y-3 shadow-sm border-2 border-stone-200/80 hover:border-emerald-300 transition">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-brand-primary text-white">${escapeHtml(l.article)}</span>
-                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-slate-600">${escapeHtml(l.code)}</span>
+                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm">${escapeHtml(l.article)}</span>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">${escapeHtml(l.code)}</span>
             </div>
             <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(l.title)}</h4>
-            <div class="p-3.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-xs text-slate-700 leading-relaxed">
-                <span class="font-extrabold text-brand-secondary">💡 Sodda tilda:</span> ${escapeHtml(l.simple)}
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-950 text-xs leading-relaxed shadow-sm">
+                <span class="font-extrabold">💡 SODDA TILDA:</span> ${escapeHtml(l.simple)}
             </div>
             <details class="text-xs text-slate-500">
-                <summary class="cursor-pointer font-bold hover:text-brand-secondary select-none">📜 Rasmiy matnni ko‘rish</summary>
-                <p class="mt-2 italic leading-relaxed border-l-2 border-brand-secondary pl-3 text-slate-600">"${escapeHtml(l.official)}"</p>
+                <summary class="cursor-pointer font-bold hover:text-indigo-600 select-none">📜 Rasmiy matnni ko‘rish</summary>
+                <p class="mt-2 italic leading-relaxed border-l-2 border-indigo-400 pl-3 text-slate-600">"${escapeHtml(l.official)}"</p>
             </details>
             <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-800 font-bold text-xs">🔊 Ovozli eshitish</button>
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-brand-secondary font-bold text-xs">🔗 Lex.uz rasmiy matni</a>
+                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-xs shadow-sm">🔊 Ovozli eshitish</button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs shadow-sm">🔗 Lex.uz rasmiy matni</a>
             </div>
         </div>
     `;
