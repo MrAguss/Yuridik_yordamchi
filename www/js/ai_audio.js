@@ -13,7 +13,8 @@ const AIAudioManager = {
     get API_BASE() { return this.getApiBase(); },
     currentAudio: null,
     isPlaying: false,
-    playbackRate: 1.0,
+    playbackRate: 1.15,
+    audioCache: new Map(),
 
     getCustomPrompt() {
         try {
@@ -84,35 +85,56 @@ const AIAudioManager = {
     async playSpeech(text, onStateChange) {
         this.stop();
         const voice = localStorage.getItem("lexpro_voice_gender") || "female";
+        const cleanText = String(text || "").replace(/[*_`#]+/g, "").trim().slice(0, 750);
+        if (!cleanText) return;
+
+        const cacheKey = `${voice}:${cleanText.slice(0, 120)}`;
+        const startAudio = async (audioSrc) => {
+            this.currentAudio = new Audio(audioSrc);
+            this.currentAudio.playbackRate = this.playbackRate;
+            this.currentAudio.onended = () => {
+                this.isPlaying = false;
+                if (onStateChange) onStateChange("stopped");
+            };
+            await this.currentAudio.play();
+            this.isPlaying = true;
+            if (onStateChange) onStateChange("playing");
+        };
+
+        if (this.audioCache.has(cacheKey)) {
+            try {
+                await startAudio(this.audioCache.get(cacheKey));
+                return;
+            } catch {}
+        }
+
         if (onStateChange) onStateChange("loading");
 
         try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3800);
             const res = await fetch(`${this.getApiBase()}/api/speak`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ text, voice })
+                body: JSON.stringify({ text: cleanText, voice }),
+                signal: controller.signal
             });
+            clearTimeout(timeoutId);
             const data = await res.json();
             if (data.success && data.audio_base64) {
                 const audioSrc = `data:${data.mime_type || "audio/wav"};base64,${data.audio_base64}`;
-                this.currentAudio = new Audio(audioSrc);
-                this.currentAudio.playbackRate = this.playbackRate;
-                this.currentAudio.onended = () => {
-                    this.isPlaying = false;
-                    if (onStateChange) onStateChange("stopped");
-                };
-                await this.currentAudio.play();
-                this.isPlaying = true;
-                if (onStateChange) onStateChange("playing");
+                this.audioCache.set(cacheKey, audioSrc);
+                await startAudio(audioSrc);
                 return;
             }
             throw new Error("Fallback speech");
         } catch (e) {
             if ("speechSynthesis" in window) {
                 window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(text.replace(/\*/g, ""));
-                utter.lang = "ru-RU";
-                utter.rate = this.playbackRate;
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                const appLang = localStorage.getItem("lexpro_lang") || "uz";
+                utter.lang = appLang === "en" ? "en-US" : "ru-RU";
+                utter.rate = Math.max(1.0, this.playbackRate);
                 utter.onend = () => {
                     this.isPlaying = false;
                     if (onStateChange) onStateChange("stopped");
@@ -120,6 +142,8 @@ const AIAudioManager = {
                 window.speechSynthesis.speak(utter);
                 this.isPlaying = true;
                 if (onStateChange) onStateChange("playing");
+            } else if (onStateChange) {
+                onStateChange("stopped");
             }
         }
     },
@@ -161,7 +185,7 @@ const AIAudioManager = {
     },
 
     cycleSpeed() {
-        const speeds = [1.0, 1.25, 1.5];
+        const speeds = [1.15, 1.35, 1.6, 1.0];
         const idx = speeds.indexOf(this.playbackRate);
         this.playbackRate = speeds[(idx + 1) % speeds.length];
         if (this.currentAudio) this.currentAudio.playbackRate = this.playbackRate;
