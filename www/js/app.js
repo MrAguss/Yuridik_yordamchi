@@ -270,21 +270,104 @@ function openProfileRegistration() {
     document.getElementById("auth-screen").classList.remove("hidden");
 }
 
+function updateDashboardMetrics() {
+    try {
+        const docs = (typeof StorageManager !== "undefined" && StorageManager.getDocuments) ? StorageManager.getDocuments() : [];
+        const user = (typeof StorageManager !== "undefined" && StorageManager.getUser) ? StorageManager.getUser() : null;
+        const stats = (window.LegalGames && LegalGames.getStats) ? LegalGames.getStats() : { xp: 0 };
+        const rank = (window.LegalGames && LegalGames.getRank) ? LegalGames.getRank(stats.xp) : { title: "Tinglovchi", icon: "🎓" };
+
+        let chatsCount = 1;
+        try {
+            const rawChats = localStorage.getItem("lexpro_chat_sessions_v1");
+            const arr = rawChats ? JSON.parse(rawChats) : [];
+            if (Array.isArray(arr) && arr.length) chatsCount = arr.length;
+        } catch {}
+
+        const docsEl = document.getElementById("kpi-docs-count");
+        const chatsEl = document.getElementById("kpi-chats-count");
+        const lawsEl = document.getElementById("kpi-laws-count");
+        const xpEl = document.getElementById("kpi-xp-count");
+        const rankEl = document.getElementById("kpi-rank-label");
+        const sideName = document.getElementById("sidebar-user-name");
+        const sideXp = document.getElementById("sidebar-user-xp");
+
+        if (docsEl) docsEl.textContent = `${docs.length} ta`;
+        if (chatsEl) chatsEl.textContent = `${chatsCount} ta`;
+        if (lawsEl && typeof LEXPRO_DATA !== "undefined") {
+            lawsEl.textContent = `${(LEXPRO_DATA.laws?.length || 0) + (LEXPRO_DATA.templates?.length || 0)}+`;
+        }
+        if (xpEl) xpEl.textContent = `${stats.xp} XP`;
+        if (rankEl) rankEl.textContent = `${rank.icon} ${rank.title}`;
+        if (sideName) sideName.textContent = (user && (user.firstname || user.fio)) ? (user.firstname || user.fio) : "Foydalanuvchi";
+        if (sideXp) sideXp.textContent = `⚡ ${stats.xp} XP • ${rank.title}`;
+
+        const recentBox = document.getElementById("dashboard-recent-docs");
+        if (recentBox) {
+            if (!docs.length) {
+                recentBox.innerHTML = `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-center text-xs text-slate-500">Hali hujjat yaratilmagan. «20+ A4 Arizalar» bo‘limidan birinchi arizangizni yarating.</div>`;
+            } else {
+                recentBox.innerHTML = docs.slice(0, 4).map(d => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 truncate">${escapeHtml(d.title || "Ariza")}</div>
+                            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.to || "")}</div>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(d.status || "Tayyor")}</span>
+                    </div>
+                `).join("");
+            }
+        }
+    } catch {}
+}
+
+function handleGlobalSearch() {
+    const q = (document.getElementById("global-search-input")?.value || "").trim();
+    if (!q) return;
+    switchTab("laws");
+    const lawInp = document.getElementById("law-search-input");
+    if (lawInp) {
+        lawInp.value = q;
+        renderLawsList();
+    }
+}
+
 function switchTab(tabName) {
     document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
     const targetTab = document.getElementById(`tab-${tabName}`);
     if (targetTab) targetTab.classList.remove("hidden");
+
     document.querySelectorAll(".nav-item").forEach(btn => {
         const active = btn.dataset.tab === tabName;
         if (btn.closest("#mobile-bottom-nav")) {
             btn.className = `nav-item flex flex-col items-center gap-1 py-1 font-bold text-[11px] ${active ? "text-brand-primary" : "text-slate-500"}`;
-        } else {
-            btn.className = `nav-item px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${active ? "bg-brand-primary text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}`;
+        } else if (btn.closest("#desktop-sidebar")) {
+            btn.className = `nav-item w-full px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-3 transition-all ${active ? "bg-white/15 text-white font-bold shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white font-semibold"}`;
         }
     });
+
+    const titles = {
+        dashboard: 'Bosh sahifa / <span class="text-slate-500 font-semibold">Ko‘rsatkichlar</span>',
+        ai: 'AI Yurist / <span class="text-slate-500 font-semibold">Maslahat & Tahlil</span>',
+        docs: 'Hujjatlar / <span class="text-slate-500 font-semibold">A4 Ariza Konstruktori</span>',
+        laws: 'Qonunlar / <span class="text-slate-500 font-semibold">Konstitutsiya & Kodekslar</span>',
+        games: 'Testlar & O‘yinlar / <span class="text-slate-500 font-semibold">Huquqiy Akademiya</span>',
+        profile: 'Profil / <span class="text-slate-500 font-semibold">Shaxsiy kabinet</span>'
+    };
+    const titleEl = document.getElementById("desktop-page-title");
+    if (titleEl && titles[tabName]) titleEl.innerHTML = titles[tabName];
+
+    if (tabName === "dashboard") updateDashboardMetrics();
+    if (tabName === "games" && window.LegalGames && typeof window.LegalGames.renderPageHub === "function") {
+        window.LegalGames.renderPageHub();
+    }
     if (tabName === "profile") renderProfile();
     if (window.lucide) lucide.createIcons();
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(updateDashboardMetrics, 150);
+});
 
 function toggleBrandTheme() {
     const isEmerald = document.body.classList.toggle("theme-emerald");
@@ -688,20 +771,22 @@ function renderLawsList() {
     container.innerHTML = list.map((l, idx) => {
         const safeUrl = /^https?:\/\//i.test(l.url || "") ? escapeHtml(l.url) : "https://lex.uz";
         return `
-        <div class="glass-card rounded-3xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-amber-400">${escapeHtml(l.article)}</span>
-                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(l.code)}</span>
+        <div class="glass-card rounded-3xl p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-brand-primary text-white">${escapeHtml(l.article)}</span>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-slate-600">${escapeHtml(l.code)}</span>
             </div>
-            <h4 class="font-bold text-sm leading-snug">${escapeHtml(l.title)}</h4>
-            <p class="text-xs text-emerald-300 leading-relaxed">💡 <b>Sodda tilda:</b> ${escapeHtml(l.simple)}</p>
-            <details class="text-xs text-slate-400">
-                <summary class="cursor-pointer font-semibold hover:text-emerald-400 select-none">📜 Rasmiy matnni ko‘rish</summary>
-                <p class="mt-1.5 italic leading-relaxed border-l-2 border-emerald-500/40 pl-2.5">"${escapeHtml(l.official)}"</p>
+            <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(l.title)}</h4>
+            <div class="p-3.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-xs text-slate-700 leading-relaxed">
+                <span class="font-extrabold text-brand-secondary">💡 Sodda tilda:</span> ${escapeHtml(l.simple)}
+            </div>
+            <details class="text-xs text-slate-500">
+                <summary class="cursor-pointer font-bold hover:text-brand-secondary select-none">📜 Rasmiy matnni ko‘rish</summary>
+                <p class="mt-2 italic leading-relaxed border-l-2 border-brand-secondary pl-3 text-slate-600">"${escapeHtml(l.official)}"</p>
             </details>
-            <div class="flex gap-2 pt-1">
-                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-xs">🔊 Eshitish</button>
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 text-sky-400 font-bold text-xs">🔗 Rasmiy manba</a>
+            <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-law-idx="${idx}" class="law-speak-btn px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-800 font-bold text-xs">🔊 Ovozli eshitish</button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-brand-secondary font-bold text-xs">🔗 Lex.uz rasmiy matni</a>
             </div>
         </div>
     `;

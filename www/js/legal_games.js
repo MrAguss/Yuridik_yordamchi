@@ -1002,6 +1002,138 @@
         `;
     }
 
+    function ensureQuizModal() {
+        let modal = getModal();
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "lexpro-quiz-modal";
+            modal.className = "fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto";
+            document.body.appendChild(modal);
+        }
+        modal.classList.remove("hidden");
+        return modal;
+    }
+
+    function launchGame(type) {
+        ensureQuizModal();
+        if (type === "judge") startJudgeGame();
+        else if (type === "blitz") startBlitzGame();
+        else if (type === "match") startMatchGame();
+        else if (type === "detective") startDetectiveGame();
+        else if (type === "quiz" && typeof renderQuizSetup === "function") renderQuizSetup(getModal());
+    }
+
+    function renderPageHub() {
+        const container = document.getElementById("tab-games");
+        if (!container) return;
+        const st = getStats();
+        const rank = getRank(st.xp);
+        const nextRank = getNextRank(st.xp);
+        const prevMin = rank.min;
+        const pct = nextRank
+            ? Math.min(100, Math.max(4, Math.round(((st.xp - prevMin) / (nextRank.min - prevMin)) * 100)))
+            : 100;
+        const nextLabel = nextRank ? `${nextRank.title} • ${nextRank.min} XP` : "Maksimal unvon!";
+
+        container.innerHTML = `
+            <div class="rounded-3xl bg-gradient-to-br from-[#071514] via-[#0B1D1B] to-[#0F172A] border border-emerald-500/25 p-5 sm:p-7 text-slate-100 shadow-2xl space-y-6">
+                <!-- Top XP Banner -->
+                <div class="rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900/90 to-amber-950/50 border border-emerald-500/30 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex-1 space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-2xl">${rank.icon}</div>
+                            <div>
+                                <div class="text-base sm:text-lg font-extrabold text-white">${rank.title} <span class="text-amber-300">• ${st.xp} XP</span></div>
+                                <div class="text-xs text-slate-400">Keyingi daraja: <span class="text-emerald-300 font-semibold">${nextLabel}</span></div>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 transition-all duration-500" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-emerald-300">🎮 O‘yinlar: ${st.gamesPlayed}</div>
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-amber-300">🏆 Kazuslar: ${st.casesSolved}</div>
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-sky-300">🔥 Rekord: ${st.bestStreak}x</div>
+                    </div>
+                </div>
+
+                <!-- Main Grid: 2/3 Games + 1/3 Classic Test -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+                    <div class="lg:col-span-2 space-y-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-white">Interaktiv Huquqiy O‘yinlar & Simulyatorlar</h2>
+                            <p class="text-xs text-slate-400">O‘ynab o‘rganing, XP yig‘ing va «Oliy Sudya» unvoniga erishing!</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="rounded-2xl bg-gradient-to-b from-slate-800/70 to-slate-900/90 border border-emerald-500/25 p-5 flex flex-col justify-between gap-4 hover:border-emerald-400 transition">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-3xl">⚖️</span>
+                                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${CASES_DATA.length} Kazus • Interaktiv</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-white">Sudya Bo‘l!</h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">Hayotiy nizolarni o‘qing, dalillarni tahlil qiling va qonuniy hukm chiqaring (+25 XP).</p>
+                                </div>
+                                <button type="button" onclick="LegalGames.launchGame('judge')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow">Simulyatorni boshlash</button>
+                            </div>
+
+                            <div class="rounded-2xl bg-gradient-to-b from-slate-800/70 to-slate-900/90 border border-amber-500/25 p-5 flex flex-col justify-between gap-4 hover:border-amber-400 transition">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-3xl">⚡</span>
+                                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${BLITZ_DATA.length} Savol • Vaqtli</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-white">60s Huquqiy Blits</h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">Qonuniy yoki noqonuniy? 3 ta yurak va combo bilan tezkor rekord o‘rnating.</p>
+                                </div>
+                                <button type="button" onclick="LegalGames.launchGame('blitz')" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition shadow">Blitsni boshlash</button>
+                            </div>
+
+                            <div class="rounded-2xl bg-gradient-to-b from-slate-800/70 to-slate-900/90 border border-sky-500/25 p-5 flex flex-col justify-between gap-4 hover:border-sky-400 transition">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-3xl">🧩</span>
+                                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${MATCH_SETS.length} To‘plam • 35 Juft</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-white">Modda va Ma’no</h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">Konstitutsiya moddalari va yuridik atamalarni to‘g‘ri juftlang (+35 XP).</p>
+                                </div>
+                                <button type="button" onclick="LegalGames.launchGame('match')" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition shadow">Juftlashni boshlash</button>
+                            </div>
+
+                            <div class="rounded-2xl bg-gradient-to-b from-slate-800/70 to-slate-900/90 border border-rose-500/25 p-5 flex flex-col justify-between gap-4 hover:border-rose-400 transition">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-3xl">🔍</span>
+                                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${DETECTIVE_DATA.length} Hujjat • Qidiruv</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-white">Qonun Detektivi</h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">Shartnoma va hujjatlardagi yashirin noqonuniy bandlarni aniqlang (+25 XP).</p>
+                                </div>
+                                <button type="button" onclick="LegalGames.launchGame('detective')" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs transition shadow">Tergovni boshlash</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right 1/3: Classic Test Launcher -->
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-5 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-emerald-400">📝 Huquqiy Testlar va Tayyorgarlik</h3>
+                            <p class="text-[11px] text-slate-400">Abituriyentlar va talabalar uchun AI & DTM testlari (+10 XP / savol)</p>
+                        </div>
+                        <div class="space-y-2 text-xs text-slate-300">
+                            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">📖 O‘zR Konstitutsiyasi (Yangi tahrir)</div>
+                            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">📚 Davlat va huquq asoslari (8–11-sinf)</div>
+                            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">⚖️ O‘zR Mehnat kodeksi & Kodekslar</div>
+                        </div>
+                        <button type="button" onclick="LegalGames.launchGame('quiz')" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs shadow-lg transition">🚀 Klassik Testni Boshlash</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
     function switchToQuiz() {
         stopAllTimers();
         const modal = getModal();
@@ -1013,10 +1145,13 @@
     window.LegalGames = {
         renderModeHeader,
         renderHub,
+        renderPageHub,
+        launchGame,
         switchToQuiz,
         stopAllTimers,
         addXP,
         getStats,
+        getRank,
         startJudgeGame,
         answerJudge,
         nextJudge,
