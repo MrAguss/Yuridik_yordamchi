@@ -58,10 +58,17 @@ def api_ask():
     """
     doc_text = ""
     system_prompt = ""
+    history = []
     if request.content_type and "multipart/form-data" in request.content_type:
         question = (request.form.get("question") or "").strip()
         lang = (request.form.get("lang") or "uz").strip().lower()
         system_prompt = (request.form.get("system_prompt") or "").strip()
+        raw_hist = request.form.get("history") or ""
+        if raw_hist:
+            try:
+                history = json.loads(raw_hist)
+            except Exception:
+                history = []
         uploaded_file = request.files.get("file")
         if uploaded_file and uploaded_file.filename:
             try:
@@ -81,6 +88,7 @@ def api_ask():
         question = (data.get("question") or "").strip()
         lang = (data.get("lang") or "uz").strip().lower()
         system_prompt = (data.get("system_prompt") or "").strip()
+        history = data.get("history") or []
 
     if not question and not doc_text:
         return jsonify({
@@ -92,7 +100,7 @@ def api_ask():
     if not question and doc_text:
         question = "Yuklangan hujjatni yuridik jihatdan tahlil qilib, xavfli bandlari va majburiyatlarini tushuntirib ber."
 
-    result = ask_legal_ai(question=question, lang=lang, doc_text=doc_text, system_prompt_override=system_prompt)
+    result = ask_legal_ai(question=question, lang=lang, doc_text=doc_text, system_prompt_override=system_prompt, history=history)
     return jsonify(result), 200
 
 
@@ -244,6 +252,8 @@ def api_parse_template():
 
 @app.route("/api/admin/ai-config", methods=["GET", "POST"])
 def api_admin_ai_config():
+    if not _is_admin_authorized():
+        return jsonify({"success": False, "message": "Ruxsat yo'q (Admin token noto'g'ri)."}), 401
     env_path = BASE_DIR / ".env"
     if request.method == "GET":
         keys = get_gemini_keys()

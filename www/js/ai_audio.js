@@ -24,9 +24,10 @@ const AIAudioManager = {
         }
     },
 
-    async askLegalQuestion(question, lang = "uz") {
+    async askLegalQuestion(question, lang = "uz", history = []) {
         try {
             const payload = { question, lang };
+            if (Array.isArray(history) && history.length) payload.history = history;
             const customPrompt = this.getCustomPrompt();
             if (customPrompt) payload.system_prompt = customPrompt;
 
@@ -65,7 +66,7 @@ const AIAudioManager = {
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
-        const formatted = safeText.replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-400">$1</strong>').replace(/\n/g, "<br>");
+        const formatted = safeText.replace(/\*\*(.*?)\*\*/g, '<strong class="text-brand-secondary font-extrabold">$1</strong>').replace(/\n/g, "<br>");
         const plainLength = String(text || "").length;
 
         const timer = setInterval(() => {

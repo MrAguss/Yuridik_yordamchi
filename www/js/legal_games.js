@@ -123,6 +123,126 @@
             ],
             answer: 1,
             basis: "O‘zR Konstitutsiyasi 20-modda: Inson bilan davlat organlarining o‘zaro munosabatlarida yuzaga keladigan qonunchilikdagi barcha ziddiyatlar va noaniqliklar inson foydasiga talqin etiladi."
+        },
+        {
+            id: "case-8",
+            category: "Oila huquqi",
+            title: "Ikki farzand uchun aliment miqdori",
+            facts: "Ajrashgan ota voyaga yetmagan 2 nafar farzandi uchun aliment to‘lashi kerak. Uning rasmiy oylik maoshi 6 mln so‘m. Ona «kamida 50% to‘lasin» deb talab qilmoqda.",
+            question: "Oila kodeksiga ko‘ra 2 nafar bola uchun aliment ulushi qancha?",
+            options: [
+                "Daromadning 1/4 qismi (25%)",
+                "Daromadning 1/3 qismi (33.3%)",
+                "Daromadning 1/2 qismi (50%)",
+                "Daromadning 75% qismi"
+            ],
+            answer: 1,
+            basis: "O‘zR Oila kodeksi 99-modda: Aliment 1 bola uchun 1/4, 2 bola uchun 1/3, 3 va undan ortiq bola uchun daromadning 1/2 qismi miqdorida undiriladi."
+        },
+        {
+            id: "case-9",
+            category: "Mehnat huquqi",
+            title: "O‘z xohishi bilan ishdan bo‘shash ogohlantirishi",
+            facts: "Xodim boshqa ishga o‘tmoqchi bo‘lib, ish beruvchiga ariza berdi. Rahbar «3 oy ishlab bermasang bo‘shatmayman» deb arizani qabul qilmayapti.",
+            question: "Xodim qonun bo‘yicha necha kun oldin ogohlantirishi shart?",
+            options: [
+                "3 oy oldin",
+                "14 kalendar kun (2 hafta) oldin",
+                "1 yil oldin",
+                "Ogohlantirish shart emas, ertasi kuni ketadi"
+            ],
+            answer: 1,
+            basis: "O‘zR Mehnat kodeksi 160-modda: Xodim nomuayyan muddatli mehnat shartnomasini 14 kalendar kun oldin yozma ravishda ogohlantirib bekor qilishga haqli."
+        },
+        {
+            id: "case-10",
+            category: "Jinoyat-protsessual huquq",
+            title: "Ushlangan shaxsning advokat huquqi",
+            facts: "Fuqaro gumonlanuvchi sifatida ushlandi. Tergovchi «advokat keyinroq, tergov tugagandan keyin keladi, hozir ko‘rsatma ber» deb talab qildi.",
+            question: "Bu talab qonuniymi?",
+            options: [
+                "Ha, dastlabki so‘roq advokatsiz o‘tadi",
+                "Yo‘q: shaxs ushlangan paytdan boshlab advokat yordamidan foydalanish huquqiga ega",
+                "Advokat faqat sud jarayonida beriladi",
+                "Faqat og‘ir jinoyatlardagina advokat mumkin"
+            ],
+            answer: 1,
+            basis: "O‘zR Konstitutsiyasi 27 va 29-moddalar: Har bir shaxs ushlangan paytdan boshlab o‘z tanloviga ko‘ra advokat xizmatidan foydalanish va sukut saqlash huquqiga ega."
+        },
+        {
+            id: "case-11",
+            category: "Uy-joy huquqi",
+            title: "Ijarachini qishda ko‘chaga chiqarish",
+            facts: "Uy egasi yozma ijara shartnomasi muddati tugamagan bo‘lsa-da, «qarindoshim kelyapti, ertaga chiqib keting» deb ijarachining eshigini qulflab qo‘ydi.",
+            question: "Uy egasining harakati qonunga muvofiqmi?",
+            options: [
+                "Ha, uy uning mulki, xohlagan payt chiqaradi",
+                "Yo‘q: shartnoma muddati tugamasdan faqat shartnomada ko‘rsatilgan asoslar yoki sud tartibida chiqariladi",
+                "Ha, agar og‘zaki 1 kun oldin aytsa bo‘ldi",
+                "Ijarachi faqat yarim pulini to‘lasa qoladi"
+            ],
+            answer: 1,
+            basis: "O‘zR Fuqarolik kodeksi 615-modda: Ijaraga beruvchi shartnomani muddatidan oldin faqat qonunda yoki shartnomada belgilangan asoslar bo‘yicha sud tartibida bekor qilishi mumkin."
+        },
+        {
+            id: "case-12",
+            category: "Ta’lim huquqi",
+            title: "Talabani kontrakt uchun imtihonga kiritmaslik",
+            facts: "Universitet talabasi to‘lov-kontraktning bir qismini kechiktirgani uchun dekanat uni yakuniy imtihonga kiritmaslik haqida og‘zaki buyruq berdi.",
+            question: "Talaba qaysi huquqiy asosga tayanib himoyalanishi mumkin?",
+            options: [
+                "Hech qanday, dekanat haq",
+                "Ta’lim to‘g‘risidagi qonun va shartnoma shartlari: yozma ogohlantirishsiz talaba huquqi cheklanmaydi",
+                "Talaba faqat boshqa OTMga ko‘chishi kerak",
+                "Imtihon faqat naqd pul to‘lansa olinadi"
+            ],
+            answer: 1,
+            basis: "O‘zR Konstitutsiyasi 50-modda va «Ta’lim to‘g‘risida»gi Qonun: Ta’lim oluvchilarning huquqlari faqat qonun va shartnomada belgilangan tartibda ko‘rib chiqiladi."
+        },
+        {
+            id: "case-13",
+            category: "Ma’muriy huquq",
+            title: "14 yoshli o‘smirga jarima",
+            facts: "14 yoshli maktab o‘quvchisi jamoat joyida tartib buzdi. Inspektor uning o‘ziga nisbatan MJtK bo‘yicha jarima bayonnomasi rasmiylashtirdi.",
+            question: "14 yoshli shaxs ma’muriy javobgarlikka tortiladimi?",
+            options: [
+                "Ha, 12 yoshdan tortiladi",
+                "Yo‘q: ma’muriy javobgarlik 16 yoshdan boshlanadi (ota-onasi javobgar bo‘lishi mumkin)",
+                "Ha, 14 yoshdan barcha moddalar bo‘yicha",
+                "Faqat maktab direktori ruxsati bilan"
+            ],
+            answer: 1,
+            basis: "MJtK 13-modda: Ma’muriy javobgarlikka huquqbuzarlik sodir etgan paytda 16 yoshga to‘lgan shaxslar tortiladilar. 16 yoshgacha bo‘lganlar uchun ota-onalar (MJtK 47-modda) javob beradi."
+        },
+        {
+            id: "case-14",
+            category: "Iste’molchi huquqi",
+            title: "Yaroqlilik muddati o‘tgan mahsulot",
+            facts: "Supermarketdan olingan sut mahsulotining muddati 3 kun oldin o‘tib ketgan ekan. Kassir «ochib bo‘libsiz, almashtirmaymiz» dedi.",
+            question: "Iste’molchi nima talab qilishga haqli?",
+            options: [
+                "Hech narsa, ochilgan tovar qaytarilmaydi",
+                "Sifatli tovarga almashtirish yoki pulini to‘liq qaytarish hamda zararni qoplashni",
+                "Faqat 10% chegirma olishni",
+                "Mahsulotni tashlab yuborishni"
+            ],
+            answer: 1,
+            basis: "«Iste’molchilarning huquqlarini himoya qilish to‘g‘risida»gi Qonun 13–14-moddalar: Muddati o‘tgan tovarni sotish taqiqlanadi; iste’molchi pulini to‘liq qaytarib olishga haqli."
+        },
+        {
+            id: "case-15",
+            category: "Konstitutsiyaviy huquq",
+            title: "Murojaatga javob berish muddati",
+            facts: "Fuqaro hokimiyatga ariza topshirdi. Oradan 2 oy o‘tsa ham hech qanday javob kelmadi.",
+            question: "Qonun bo‘yicha arizaga javob berishning umumiy muddati qancha?",
+            options: [
+                "15 kun (qo‘shimcha o‘rganish talab etilsa 1 oygacha)",
+                "6 oy",
+                "1 yil",
+                "Javob berish majburiy emas"
+            ],
+            answer: 0,
+            basis: "«Jismoniy va yuridik shaxslarning murojaatlari to‘g‘risida»gi Qonun 28-modda: Ariza va shikoyatlar 15 kun ichida, qo‘shimcha o‘rganish talab etilganda 1 oygacha muddatda ko‘rib chiqiladi."
         }
     ];
 
@@ -140,7 +260,25 @@
         { text: "Nikoh yoshi erkaklar va ayollar uchun 17 yosh etib belgilangan.", isTrue: false, note: "Noto‘g‘ri! Oila kodeksi 15-moddasiga ko‘ra nikoh yoshi erkaklar va ayollar uchun 18 yosh." },
         { text: "Majburiy mehnatga faqat sud qarori yoki qonunda belgilangan alohida hollardagina yo‘l qo‘yiladi.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 42-modda: majburiy mehnat taqiqlanadi (sud hukmi va favqulodda holatlar bundan mustasno)." },
         { text: "Iste’molchi cheksiz ham nuqsonli tovarni qaytarishga umuman haqli emas.", isTrue: false, note: "Noto‘g‘ri! Chek yo‘qolgan taqdirda ham guvohlar yoki boshqa dalillar bilan xaridni isbotlash mumkin." },
-        { text: "Konstitutsiya mamlakatning butun hududida oliy yuridik kuchga ega.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 15-moddasi oliy yuridik kuchni belgilaydi." }
+        { text: "Konstitutsiya mamlakatning butun hududida oliy yuridik kuchga ega.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 15-moddasi oliy yuridik kuchni belgilaydi." },
+        { text: "O‘zbekistonda shaxs sud qarorisiz 48 soatdan ortiq ushlab turilishi mumkin emas.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 27-moddasiga ko‘ra sud qarorisiz 48 soatdan ortiq ushlab turish taqiqlanadi." },
+        { text: "Ish beruvchi xodimning pasportini garov sifatida olib qo‘yishi mumkin.", isTrue: false, note: "Noto‘g‘ri! Fuqaroning pasportini noqonuniy olib qo‘yish MJtK 223-moddasiga ko‘ra javobgarlikka sabab bo‘ladi." },
+        { text: "Yillik asosiy mehnat ta’tilining eng kam muddati 21 kalendar kunni tashkil etadi.", isTrue: true, note: "To‘g‘ri! Yangi Mehnat kodeksi 217-moddasiga ko‘ra yillik asosiy ta’til kamida 21 kalendar kun." },
+        { text: "Mulk huquqi daxlsizdir va hech kim sud qarorisiz uy-joyidan mahrum etilmaydi.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 41 va 47-moddalari mulk va uy-joy daxlsizligini kafolatlaydi." },
+        { text: "Voyaga yetmagan 17 yoshli shaxs to‘liq muomala layoqatiga (18+) avtomatik ega bo‘ladi.", isTrue: false, note: "Noto‘g‘ri! To‘liq muomala layoqati 18 yoshdan (yoki nikoh/emansipatsiya holatlarida) vujudga keladi." },
+        { text: "O‘zbekistonda senzuraga yo‘l qo‘yilmaydi (Konstitutsiya 81-modda).", isTrue: true, note: "To‘g‘ri! Ommaviy axborot vositalari erkindir va senzura taqiqlangan." },
+        { text: "Barcha fuqarolar jinsi, irqi, millati va dinidan qat’i nazar qonun oldida tengdir.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 19-modda tenglik prinsipini belgilaydi." },
+        { text: "Fuqarolar davlat organlariga faqat advokat orqaligina ariza yozishlari mumkin.", isTrue: false, note: "Noto‘g‘ri! Konstitutsiya 40-modda: har kim bevosita o‘zi ham ariza va shikoyat bilan murojaat qilish huquqiga ega." },
+        { text: "Jinoyat kodeksiga ko‘ra umumiy jinoiy javobgarlik yoshi 16 yosh (ayrim og‘ir jinoyatlarda 14 yosh).", isTrue: true, note: "To‘g‘ri! JK 17-moddasiga ko‘ra umumiy yosh 16, o‘ta og‘ir jinoyatlar uchun 14 yosh (qasddan odam o‘ldirish 13/14)." },
+        { text: "Xodim tungi vaqtda (22:00–06:00) ishlasa, kamida 1.5 baravar haq to‘lanishi shart.", isTrue: true, note: "To‘g‘ri! Mehnat kodeksi 264-moddasiga ko‘ra tungi vaqtdagi ish kamida 1.5 baravar haq to‘lanadi." },
+        { text: "Davlat tilini bilmaydigan shaxsga sudda tarjimon berilmaydi.", isTrue: false, note: "Noto‘g‘ri! Sudda ona tilida so‘zlash va bepul tarjimon xizmatidan foydalanish huquqi kafolatlangan." },
+        { text: "Davlat byudjeti mablag‘lari hisobidan bepul umumiy o‘rta ta’lim olish kafolatlangan.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 50-moddasi bepul umumiy o‘rta ta’limni kafolatlaydi." },
+        { text: "18 yoshga to‘lgan har bir fuqaro saylash huquqiga ega.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 128-modda: 18 yoshga to‘lgan fuqarolar saylash huquqiga ega." },
+        { text: "Ishdan noqonuniy bo‘shatilgan xodim faqat 1 yildan keyingina sudga murojaat qila oladi.", isTrue: false, note: "Noto‘g‘ri! Ishga tiklash bo‘yicha sudga murojaat qilish muddati — buyruq nusxasi berilgan kundan 3 oy (MK 560-modda)." },
+        { text: "O‘zbekiston Respublikasi Prezidenti 7 yil muddatga saylanadi.", isTrue: true, note: "To‘g‘ri! Yangi tahrirdagi Konstitutsiyaga ko‘ra Prezident 7 yil muddatga saylanadi." },
+        { text: "Qonunda nazarda tutilmagan soliqlar mahalliy hokim qarori bilan joriy etilishi mumkin.", isTrue: false, note: "Noto‘g‘ri! Soliq va yig‘imlar faqat qonun bilan belgilanadi." },
+        { text: "Atrof-muhitga yetkazilgan zarar uchun javobgarlik mavjud va har kim qulay atrof-muhitga haqli.", isTrue: true, note: "To‘g‘ri! Konstitutsiya 49-moddasi ekologik huquqlarni kafolatlaydi." },
+        { text: "Shartnoma tuzishda tomonlarning erki va roziligi majburiy shart hisoblanadi.", isTrue: true, note: "To‘g‘ri! Fuqarolik kodeksi 354-modda: shartnoma tuzishda erkinlik prinsipi amal qiladi." }
     ];
 
     const MATCH_SETS = [
@@ -164,6 +302,34 @@
             { id: "m13", left: "Pretenziya", right: "Sudgacha yuboriladigan rasmiy yozma talabnoma" },
             { id: "m14", left: "Aliment", right: "Voyaga yetmagan farzand ta’minoti uchun to‘lov" },
             { id: "m15", left: "Apellyatsiya", right: "Sud qarori ustidan yuqori sudga shikoyat" }
+        ],
+        [
+            { id: "m16", left: "Konstitutsiya 1-modda", right: "Suveren, demokratik, huquqiy, ijtimoiy, dunyoviy davlat" },
+            { id: "m17", left: "Konstitutsiya 11-modda", right: "Hokimiyatning qonun chiqaruvchi, ijro, sudga bo‘linishi" },
+            { id: "m18", left: "Konstitutsiya 15-modda", right: "Konstitutsiyaning oliy yuridik kuchi" },
+            { id: "m19", left: "Konstitutsiya 19-modda", right: "Barcha fuqarolarning qonun oldida tengligi" },
+            { id: "m20", left: "Konstitutsiya 27-modda", right: "Sud qarorisiz 48 soatdan ortiq ushlab turmaslik" }
+        ],
+        [
+            { id: "m21", left: "Mehnat kodeksi 129-m.", right: "Dastlabki sinov muddati — 3 oygacha" },
+            { id: "m22", left: "Mehnat kodeksi 160-m.", right: "O‘z xohishi bilan bo‘shash — 14 kun ogohlantirish" },
+            { id: "m23", left: "Mehnat kodeksi 217-m.", right: "Yillik asosiy ta’til — kamida 21 kalendar kun" },
+            { id: "m24", left: "Mehnat kodeksi 264-m.", right: "Tungi ish uchun kamida 1.5 baravar haq" },
+            { id: "m25", left: "Mehnat kodeksi 560-m.", right: "Noqonuniy bo‘shatilganda sud orqali ishga tiklash" }
+        ],
+        [
+            { id: "m26", left: "Oila kodeksi 99-modda", right: "1 bola — 1/4, 2 bola — 1/3, 3+ bola — 1/2 aliment" },
+            { id: "m27", left: "MJtK 315-modda", right: "Ma’muriy jarimaga 10 kun ichida shikoyat" },
+            { id: "m28", left: "Iste’molchi qonuni 18-m.", right: "Sifatli tovarni 10 kun ichida almashtirish" },
+            { id: "m29", left: "Murojaatlar qonuni 28-m.", right: "Arizaga 15 kun (1 oygacha) javob berish" },
+            { id: "m30", left: "JK 17-modda", right: "Umumiy jinoiy javobgarlik yoshi — 16 yosh" }
+        ],
+        [
+            { id: "m31", left: "Kvorum", right: "Majlis qaror qabul qilishi uchun yetarli a’zolar soni" },
+            { id: "m32", left: "Veto", right: "Qonun kuchga kirishini to‘xtatish/rad etish huquqi" },
+            { id: "m33", left: "Amnistiya", right: "Ayrim toifadagi mahkumlarni jazodan ozod qilish" },
+            { id: "m34", left: "Kassatsiya", right: "Qonuniy kuchga kirgan sud qarori ustidan shikoyat" },
+            { id: "m35", left: "Sanksiya", right: "Huquqbuzarlik uchun belgilangan jazo chorasi" }
         ]
     ];
 
@@ -215,6 +381,78 @@
                 { text: "4. Foiz stavkasi shartnomada aniq ko‘rsatiladi.", isIllegal: false }
             ],
             explanation: "2-band qonunga zid! Kafil bo‘lmagan qarindoshlar boshqa shaxsning krediti uchun javobgar emas (Fuqarolik kodeksi)."
+        },
+        {
+            id: "det-5",
+            title: "Mehnat ta’tili to‘g‘risidagi buyruq",
+            instruction: "Qonunga ZID bandni toping:",
+            clauses: [
+                { text: "1. Xodimga 6 oy ishlagandan so‘ng yillik mehnat ta’tili beriladi.", isIllegal: false },
+                { text: "2. Xodimning yillik asosiy mehnat ta’tili muddati atigi 7 kalendar kun etib belgilansin.", isIllegal: true },
+                { text: "3. Ta’til puli ta’til boshlanishidan oldin to‘lanadi.", isIllegal: false },
+                { text: "4. Ta’til davrida xodimning ish o‘rni saqlanadi.", isIllegal: false }
+            ],
+            explanation: "2-band noqonuniy! Mehnat kodeksi 217-moddasiga ko‘ra yillik asosiy ta’til kamida 21 kalendar kun bo‘lishi shart."
+        },
+        {
+            id: "det-6",
+            title: "Ma’muriy bayonnoma matni",
+            instruction: "Protsessual qoidabuzarlikni toping:",
+            clauses: [
+                { text: "1. Huquqbuzarlik sodir etilgan sana va joy aniq ko‘rsatildi.", isIllegal: false },
+                { text: "2. Haydovchiga huquqlari tushuntirildi.", isIllegal: false },
+                { text: "3. Haydovchi «noroziman» deb yozishga haqli emas, bayonnomaga faqat tasdiq imzosi qo‘yiladi.", isIllegal: true },
+                { text: "4. Bayonnoma nusxasi fuqaroga topshirildi.", isIllegal: false }
+            ],
+            explanation: "3-band noqonuniy! Fuqaro bayonnomaga o‘z e’tirozini («Noroziman») yozish va tushuntirish berish huquqiga ega (MJtK 281-modda)."
+        },
+        {
+            id: "det-7",
+            title: "Kafolat taloni shartlari",
+            instruction: "Iste’molchi huquqiga ZID bandni toping:",
+            clauses: [
+                { text: "1. Telefon uchun 1 yil rasmiy kafolat beriladi.", isIllegal: false },
+                { text: "2. Zavod nuqsoni chiqsa, servis markazi bepul ta’mirlaydi.", isIllegal: false },
+                { text: "3. Agar zavod nuqsoni chiqsa ham, ta’mirlash xarajati to‘liq xaridor hisobidan qoplanadi.", isIllegal: true },
+                { text: "4. Kafolat muddati xarid kunidan boshlanadi.", isIllegal: false }
+            ],
+            explanation: "3-band qonunga zid! Kafolat muddati ichidagi zavod nuqsonlari sotuvchi/ishlab chiqaruvchi hisobidan bepul bartaraf etiladi."
+        },
+        {
+            id: "det-8",
+            title: "Xususiy maktab shartnomasi",
+            instruction: "Qonunga ZID bandni toping:",
+            clauses: [
+                { text: "1. O‘quvchi tasdiqlangan o‘quv dasturi bo‘yicha tahsil oladi.", isIllegal: false },
+                { text: "2. Maktab hududida xavfsizlik ta’minlanadi.", isIllegal: false },
+                { text: "3. O‘quvchi darsga 5 daqiqa kechiksa, maktab ota-onasidan shaxsiy avtomobilini musodara qiladi.", isIllegal: true },
+                { text: "4. Ota-ona farzandining davomatini kuzatib borishi mumkin.", isIllegal: false }
+            ],
+            explanation: "3-band mutlaqo noqonuniy! Mulkni musodara qilish faqat sud qarori bilan amalga oshiriladi (Konstitutsiya 41-modda)."
+        },
+        {
+            id: "det-9",
+            title: "Qarz tilxati matni",
+            instruction: "Qonunga ZID talabni toping:",
+            clauses: [
+                { text: "1. Men, Alimov Sardor, 10 000 000 so‘m qarz oldim.", isIllegal: false },
+                { text: "2. Qarzni 2026-yil 1-oktabrgacha qaytarish majburiyatini olaman.", isIllegal: false },
+                { text: "3. Agar vaqtida qaytarmasam, qarz beruvchi meni 3 oyga yerto‘laga qamab qo‘yishga haqli.", isIllegal: true },
+                { text: "4. Tilxat ikki nusxada tuzilib imzolandi.", isIllegal: false }
+            ],
+            explanation: "3-band jinoyat! Hech kim boshqa shaxsni o‘zboshimchalik bilan ozodlikdan mahrum qila olmaydi (JK 138-modda, Konstitutsiya 27-modda)."
+        },
+        {
+            id: "det-10",
+            title: "Ishga qabul qilish e’loni",
+            instruction: "Konstitutsiya va Mehnat kodeksiga ZID bandni toping:",
+            clauses: [
+                { text: "1. Bosh hisobchi lavozimiga oliy ma’lumotli mutaxassis kerak.", isIllegal: false },
+                { text: "2. Ish tajribasi kamida 2 yil bo‘lishi maqsadga muvofiq.", isIllegal: false },
+                { text: "3. Faqat ma’lum bir viloyatda tug‘ilgan yoki muayyan millat vakillari qabul qilinadi.", isIllegal: true },
+                { text: "4. Oylik maosh suhbat natijasiga ko‘ra belgilanadi.", isIllegal: false }
+            ],
+            explanation: "3-band noqonuniy! Mehnat sohasida kamsitish (millati, tug‘ilgan joyi, jinsi bo‘yicha) qat’iyan taqiqlanadi (Konstitutsiya 19-modda, MK 4-modda)."
         }
     ];
 
@@ -278,23 +516,48 @@
         return document.getElementById("lexpro-quiz-modal");
     }
 
+    function getNextRank(xp) {
+        for (const r of RANKS) {
+            if (xp < r.min) return r;
+        }
+        return null;
+    }
+
     function renderModeHeader(activeMode) {
         const st = getStats();
         const rank = getRank(st.xp);
+        const nextRank = getNextRank(st.xp);
+        const prevMin = rank.min;
+        const pct = nextRank
+            ? Math.min(100, Math.max(4, Math.round(((st.xp - prevMin) / (nextRank.min - prevMin)) * 100)))
+            : 100;
+        const nextLabel = nextRank ? `${nextRank.title} (${nextRank.min} XP)` : "Maksimal unvon!";
+
         return `
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl">${rank.icon}</span>
-                    <div>
-                        <div class="text-xs font-extrabold ${rank.color}">${rank.title} • ${st.xp} XP</div>
-                        <div class="text-[11px] text-slate-400">O‘yinlar: ${st.gamesPlayed} | Kazuslar: ${st.casesSolved}</div>
+            <div class="space-y-2.5 border-b border-slate-800 pb-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl shadow-inner">${rank.icon}</div>
+                        <div>
+                            <div class="text-xs font-extrabold ${rank.color}">${rank.title} • ${st.xp} XP</div>
+                            <div class="text-[11px] text-slate-400">O‘yinlar: ${st.gamesPlayed} | Kazuslar: ${st.casesSolved} | Rekord: ${st.bestStreak}x</div>
+                        </div>
+                    </div>
+                    <button onclick="closeQuizModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 font-bold text-xs transition">✕</button>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                        <span>Daraja taraqqiyoti</span>
+                        <span>Keyingi: ${nextLabel}</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style="width:${pct}%"></div>
                     </div>
                 </div>
-                <button onclick="closeQuizModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 font-bold text-xs">✕</button>
             </div>
-            <div class="grid grid-cols-2 gap-2 bg-slate-950/70 p-1 rounded-2xl border border-slate-800">
-                <button type="button" onclick="LegalGames.switchToQuiz()" class="py-2 rounded-xl text-xs font-extrabold transition ${activeMode === "quiz" ? "bg-emerald-500 text-slate-950 shadow" : "text-slate-300 hover:text-white"}">📝 Klassik Test</button>
-                <button type="button" onclick="LegalGames.renderHub()" class="py-2 rounded-xl text-xs font-extrabold transition ${activeMode === "games" ? "bg-amber-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"}">🎮 Huquqiy O‘yinlar</button>
+            <div class="grid grid-cols-2 gap-2 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+                <button type="button" onclick="LegalGames.switchToQuiz()" class="py-2.5 rounded-xl text-xs font-extrabold transition ${activeMode === "quiz" ? "bg-emerald-500 text-slate-950 shadow-lg" : "text-slate-300 hover:text-white"}">📝 Klassik Test</button>
+                <button type="button" onclick="LegalGames.renderHub()" class="py-2.5 rounded-xl text-xs font-extrabold transition ${activeMode === "games" ? "bg-amber-400 text-slate-950 shadow-lg" : "text-slate-300 hover:text-white"}">🎮 Huquqiy O‘yinlar</button>
             </div>
         `;
     }
@@ -306,35 +569,49 @@
         if (!modal) return;
 
         modal.innerHTML = `
-            <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-amber-500/30 p-6 text-slate-100 shadow-2xl space-y-4 my-auto">
+            <div class="w-full max-w-xl rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/30 p-6 text-slate-100 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
                 ${renderModeHeader("games")}
-                <div>
-                    <h2 class="text-base font-extrabold text-amber-300">🎮 Interaktiv Huquqiy O‘yinlar</h2>
-                    <p class="text-xs text-slate-400">O‘ynab o‘rganing, XP yig‘ing va «Oliy Sudya» unvoniga erishing!</p>
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-amber-300">🎮 Interaktiv Huquqiy O‘yinlar</h2>
+                        <p class="text-xs text-slate-400">O‘ynab o‘rganing, XP yig‘ing va «Oliy Sudya» unvoniga erishing!</p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" onclick="LegalGames.startJudgeGame()" class="text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 transition space-y-1.5">
-                        <div class="text-2xl">⚖️</div>
-                        <div class="font-extrabold text-sm text-white">Sudya Bo‘l!</div>
+                    <button type="button" onclick="LegalGames.startJudgeGame()" class="group text-left p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 to-slate-800/80 hover:from-amber-500/20 border border-amber-500/25 hover:border-amber-400 transition space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">⚖️</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${CASES_DATA.length} kazus</span>
+                        </div>
+                        <div class="font-extrabold text-sm text-white group-hover:text-amber-300 transition">Sudya Bo‘l!</div>
                         <p class="text-[11px] text-slate-400 leading-relaxed">Hayotiy nizolarni o‘qing va qonuniy hukm chiqaring (+25 XP).</p>
                     </button>
 
-                    <button type="button" onclick="LegalGames.startBlitzGame()" class="text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-emerald-400 transition space-y-1.5">
-                        <div class="text-2xl">⚡</div>
-                        <div class="font-extrabold text-sm text-white">60s Huquqiy Blits</div>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">Qonuniy yoki noqonuniy? 3 ta yurak bilan tezkor sinov!</p>
+                    <button type="button" onclick="LegalGames.startBlitzGame()" class="group text-left p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-slate-800/80 hover:from-emerald-500/20 border border-emerald-500/25 hover:border-emerald-400 transition space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">⚡</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">${BLITZ_DATA.length} savol</span>
+                        </div>
+                        <div class="font-extrabold text-sm text-white group-hover:text-emerald-300 transition">60s Huquqiy Blits</div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Qonuniy yoki noqonuniy? 3 ta yurak va combo bilan tezkor sinov!</p>
                     </button>
 
-                    <button type="button" onclick="LegalGames.startMatchGame()" class="text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 transition space-y-1.5">
-                        <div class="text-2xl">🧩</div>
-                        <div class="font-extrabold text-sm text-white">Modda va Ma’no</div>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">Moddalar va yuridik atamalarni to‘g‘ri juftlang (+30 XP).</p>
+                    <button type="button" onclick="LegalGames.startMatchGame()" class="group text-left p-4 rounded-2xl bg-gradient-to-br from-sky-500/10 to-slate-800/80 hover:from-sky-500/20 border border-sky-500/25 hover:border-sky-400 transition space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">🧩</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">${MATCH_SETS.length} to‘plam</span>
+                        </div>
+                        <div class="font-extrabold text-sm text-white group-hover:text-sky-300 transition">Modda va Ma’no</div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Moddalar va yuridik atamalarni to‘g‘ri juftlang (+35 XP).</p>
                     </button>
 
-                    <button type="button" onclick="LegalGames.startDetectiveGame()" class="text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-rose-400 transition space-y-1.5">
-                        <div class="text-2xl">🔍</div>
-                        <div class="font-extrabold text-sm text-white">Qonun Detektivi</div>
+                    <button type="button" onclick="LegalGames.startDetectiveGame()" class="group text-left p-4 rounded-2xl bg-gradient-to-br from-rose-500/10 to-slate-800/80 hover:from-rose-500/20 border border-rose-500/25 hover:border-rose-400 transition space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">🔍</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">${DETECTIVE_DATA.length} hujjat</span>
+                        </div>
+                        <div class="font-extrabold text-sm text-white group-hover:text-rose-300 transition">Qonun Detektivi</div>
                         <p class="text-[11px] text-slate-400 leading-relaxed">Shartnoma va hujjatdagi noqonuniy bandni toping (+25 XP).</p>
                     </button>
                 </div>

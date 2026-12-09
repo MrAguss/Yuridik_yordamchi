@@ -728,7 +728,10 @@ Javobni ikki qismda ber:
         try {
             await fetch(`${getBackendBase()}/api/admin/resources/${encodeURIComponent(id)}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Admin-Token": getAdminToken()
+                },
                 body: JSON.stringify({ active: nextActive })
             });
             await fetchBackendResources();
@@ -742,7 +745,10 @@ Javobni ikki qismda ber:
 
     window._delAdmRes = async function (id) {
         try {
-            await fetch(`${getBackendBase()}/api/admin/resources/${encodeURIComponent(id)}`, { method: "DELETE" });
+            await fetch(`${getBackendBase()}/api/admin/resources/${encodeURIComponent(id)}`, {
+                method: "DELETE",
+                headers: { "X-Admin-Token": getAdminToken() }
+            });
         } catch {}
         const list = JSON.parse(localStorage.getItem(KEYS.RESOURCES) || "[]").filter(x => x.id !== id);
         localStorage.setItem(KEYS.RESOURCES, JSON.stringify(list));

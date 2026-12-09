@@ -34,6 +34,101 @@ const FALLBACK_QUESTIONS = [
         options: ["3 kun", "7 kun", "10 kun", "14 kun"],
         answer: 2,
         explanation: "«Iste’molchilarning huquqlarini himoya qilish to‘g‘risida»gi Qonun 18-modda: Maqbul sifatli nooziq-ovqat tovari 10 kun ichida (ayrim hollarda 14 kun) almashtirilishi mumkin."
+    },
+    {
+        q: "Inson bilan davlat organlarining o‘zaro munosabatlarida qonunchilikdagi noaniqliklar kimning foydasiga talqin etiladi?",
+        options: ["Davlat organi foydasiga", "Inson foydasiga", "Mansabdor shaxs foydasiga", "Soliq qo‘mitasi foydasiga"],
+        answer: 1,
+        explanation: "O‘zR Konstitutsiyasi 20-modda: Qonunchilikdagi barcha ziddiyatlar va noaniqliklar inson foydasiga talqin etiladi."
+    },
+    {
+        q: "Yangi tahrirdagi O‘zbekiston Respublikasi Konstitutsiyasi qachon umumxalq referendumida qabul qilingan?",
+        options: ["2022-yil 8-dekabr", "2023-yil 30-aprel", "2023-yil 1-may", "2021-yil 24-oktabr"],
+        answer: 1,
+        explanation: "Yangi tahrirdagi Konstitutsiya 2023-yil 30-aprelda umumxalq referendumida qabul qilingan (6 bo‘lim, 27 bob, 155 modda)."
+    },
+    {
+        q: "Shaxs sudning qarorisiz ko‘pi bilan necha soat muddatga ushlab turilishi mumkin?",
+        options: ["12 soat", "24 soat", "48 soat", "72 soat"],
+        answer: 2,
+        explanation: "O‘zR Konstitutsiyasi 27-modda: Shaxs sudning qarorisiz 48 soatdan ortiq muddat ushlab turilishi mumkin emas."
+    },
+    {
+        q: "Aybsizlik prezumpsiyasiga ko‘ra, shaxs qachon jinoyat sodir etishda aybdor deb topiladi?",
+        options: ["Ushlangan paytda", "Tergov xulosasi chiqqanda", "Sudning qonuniy kuchga kirgan hukmi bilan", "Prokuror ayblov qo‘yganda"],
+        answer: 2,
+        explanation: "O‘zR Konstitutsiyasi 28-modda: Shaxsning aybi sudning qonuniy kuchga kirgan hukmi bilan aniqlanmaguncha aybsiz hisoblanadi."
+    },
+    {
+        q: "Uy-joyda tintuv o‘tkazishga qanday asosda yo‘l qo‘yiladi?",
+        options: ["Mahalla raisi roziligi bilan", "Faqat qonunga muvofiq va sudning qaroriga asosan", "Qo‘shnilar guvohligida", "Ichki ishlar xodimi xohishi bilan"],
+        answer: 1,
+        explanation: "O‘zR Konstitutsiyasi 31-modda: Uy-joyda tintuv o‘tkazishga faqat qonunga muvofiq va sudning qaroriga asosan yo‘l qo‘yiladi."
+    },
+    {
+        q: "Mehnat kodeksiga ko‘ra, xodim uchun ish vaqtining normal davomiyligi haftasiga necha soatdan ortiq bo‘lishi mumkin emas?",
+        options: ["36 soat", "40 soat", "42 soat", "48 soat"],
+        answer: 1,
+        explanation: "Mehnat kodeksi 181-modda: Ish vaqtining normal davomiyligi haftasiga 40 soatdan ortiq bo‘lishi mumkin emas."
+    },
+    {
+        q: "Yillik asosiy mehnat ta’tilining eng kam davomiyligi necha kalendar kunni tashkil etadi?",
+        options: ["15 kun", "18 kun", "21 kun", "24 kun"],
+        answer: 2,
+        explanation: "Mehnat kodeksi 217-modda: Har yilgi asosiy eng kam mehnat ta’tili davomiyligi 21 kalendar kun etib belgilangan."
+    },
+    {
+        q: "Oila kodeksiga ko‘ra, erkaklar va ayollar uchun nikoh yoshi necha yosh etib belgilangan?",
+        options: ["16 yosh", "17 yosh", "18 yosh", "20 yosh"],
+        answer: 2,
+        explanation: "Oila kodeksi 15-modda: Nikoh yoshi erkaklar va ayollar uchun 18 yosh etib belgilanadi."
+    },
+    {
+        q: "Oila kodeksining 99-moddasiga ko‘ra, 2 nafar voyaga yetmagan bola uchun aliment daromadning qancha qismini tashkil etadi?",
+        options: ["1/4 qismi", "1/3 qismi", "1/2 qismi", "2/3 qismi"],
+        answer: 1,
+        explanation: "Oila kodeksi 99-modda: 1 bola uchun 1/4, 2 bola uchun 1/3, 3 va undan ortiq bola uchun 1/2 qism."
+    },
+    {
+        q: "O‘zbekiston Respublikasi qachon Birlashgan Millatlar Tashkilotiga (BMT) a’zo bo‘lgan?",
+        options: ["1991-yil 31-avgust", "1991-yil 29-dekabr", "1992-yil 2-mart", "1992-yil 8-dekabr"],
+        answer: 2,
+        explanation: "11-sinf darsligi: O‘zbekiston 1992-yil 2-martda BMTga teng huquqli a’zo bo‘lgan."
+    },
+    {
+        q: "Ma’muriy huquqbuzarlik to‘g‘risidagi qaror ustidan nusxa olingan kundan necha kun ichida shikoyat berish mumkin?",
+        options: ["3 kun", "5 kun", "10 kun", "30 kun"],
+        answer: 2,
+        explanation: "MJtK 315-modda: Qaror ustidan uning nusxasi olingan kundan 10 kun ichida shikoyat berilishi mumkin."
+    },
+    {
+        q: "Xodim o‘z xohishiga ko‘ra nomuayyan muddatli mehnat shartnomasini bekor qilish uchun necha kun oldin ogohlantirishi kerak?",
+        options: ["3 kun", "7 kun", "14 kun", "30 kun"],
+        answer: 2,
+        explanation: "Mehnat kodeksi 160-modda: Xodim ish beruvchini 14 kalendar kun oldin yozma ravishda ogohlantirishi kerak."
+    },
+    {
+        q: "O‘zbekiston Respublikasi Prezidenti necha yil muddatga saylanadi?",
+        options: ["4 yil", "5 yil", "7 yil", "10 yil"],
+        answer: 2,
+        explanation: "Yangi tahrirdagi Konstitutsiya 106-modda: O‘zbekiston Respublikasi Prezidenti 7 yil muddatga saylanadi."
+    },
+    {
+        q: "Qarz oluvchining qo‘lda yozilgan tilxati qaysi kodeksga ko‘ra qarz shartnomasini tasdiqlovchi dalil hisoblanadi?",
+        options: ["Mehnat kodeksi", "Fuqarolik kodeksi (733-modda)", "Jinoyat kodeksi", "Oila kodeksi"],
+        answer: 1,
+        explanation: "Fuqarolik kodeksi 733-modda: Qarz oluvchining tilxati qarz shartnomasi tuzilganligini tasdiqlaydi."
+    },
+    {
+        q: "O‘zbekiston Respublikasida davlat hokimiyati tizimi qanday tarmoqlarga bo‘linadi (11-modda)?",
+        options: [
+            "Qonun chiqaruvchi, ijro etuvchi va sud hokimiyatiga",
+            "Markaziy va mahalliy hokimiyatga",
+            "Vazirliklar va hokimliklarga",
+            "Ma’muriy va harbiy hokimiyatga"
+        ],
+        answer: 0,
+        explanation: "O‘zR Konstitutsiyasi 11-modda: Davlat hokimiyati qonun chiqaruvchi, ijro etuvchi va sud hokimiyatiga bo‘linishi prinsipiga asoslanadi."
     }
 ];
 
@@ -102,11 +197,11 @@ function renderQuizSetup(modal) {
             </div>`;
 
     modal.innerHTML = `
-        <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-emerald-500/30 p-6 text-slate-100 shadow-2xl space-y-5">
+        <div class="w-full max-w-xl rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/30 p-6 text-slate-100 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
             ${modeHeader}
             <div>
                 <h2 class="text-base font-extrabold text-emerald-400">📚 Huquqiy Testlar va Tayyorgarlik</h2>
-                <p class="text-xs text-slate-400">Abituriyentlar, talabalar va fuqarolar uchun</p>
+                <p class="text-xs text-slate-400">Abituriyentlar, talabalar va fuqarolar uchun (har bir to‘g‘ri javob +10 XP)</p>
             </div>
 
             <div class="space-y-3">
@@ -127,11 +222,12 @@ function renderQuizSetup(modal) {
                     <select id="quiz-count-select" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
                         <option value="5">5 ta savol (Tezkor mashq)</option>
                         <option value="10">10 ta savol (Standart)</option>
+                        <option value="15">15 ta savol (Imtihon rejimi)</option>
                     </select>
                 </div>
             </div>
 
-            <button id="start-quiz-btn" onclick="startLiveQuiz()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            <button id="start-quiz-btn" onclick="startLiveQuiz()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-sm shadow-lg transition">
                 🚀 Testni boshlash
             </button>
         </div>
