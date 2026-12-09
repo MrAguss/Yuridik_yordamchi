@@ -283,31 +283,47 @@
         </main>
 
         <!-- TAB 1: AI YURIDIK MASLAHATCHI -->
-        <main id="tab-ai" class="tab-view hidden flex-1 flex flex-col max-w-4xl w-full mx-auto p-4 gap-3">
-            <!-- Chatlar tarixi paneli -->
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="window.ChatHistory && ChatHistory.newChat()" class="ripple-btn shrink-0 px-3.5 py-2 rounded-2xl bg-brand-primary text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm">
-                    <span>＋</span>
-                    <span>Yangi chat</span>
-                </button>
-                <div id="chat-history-list" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
-            </div>
-
-            <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto pb-4">
-                <div class="glass-card rounded-3xl p-4 space-y-1.5">
-                    <p class="text-xs font-extrabold text-brand-secondary">⚖️ Yuridik Yordamchi — AI Maslahatchi</p>
-                    <p class="text-sm leading-relaxed text-slate-700">Assalomu alaykum! Huquqiy muammoingizni oddiy tilda yozing yoki 📎 tugmasi orqali `.pdf`/`.docx` hujjat yuklang. Men O‘zbekiston Konstitutsiyasi, Lex.uz va Advice.uz asosida qonuniy yechim beraman.</p>
+        <main id="tab-ai" class="tab-view hidden flex-1 flex flex-col md:flex-row max-w-6xl w-full mx-auto p-4 gap-4">
+            <!-- Chatlar tarixi yon paneli (Sidebar) -->
+            <aside class="w-full md:w-64 shrink-0 flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.ChatHistory && ChatHistory.newChat()" class="ripple-btn flex-1 py-2.5 px-3.5 rounded-2xl bg-brand-primary text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <span>＋</span>
+                        <span>Yangi chat</span>
+                    </button>
+                    <button type="button" onclick="window.ChatHistory && ChatHistory.toggleMobileSidebar()" class="md:hidden px-3 py-2.5 rounded-2xl glass-card text-xs font-bold text-slate-700">☰ Tarix</button>
                 </div>
+
+                <div id="chat-sidebar-panel" class="hidden md:flex flex-col glass-card rounded-3xl p-3 border border-stone-200/90 space-y-2 max-h-[65vh] overflow-y-auto">
+                    <div class="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-stone-200/70">
+                        <span class="text-xs font-bold text-slate-500">Barchasi</span>
+                        <button type="button" onclick="window.ChatHistory && ChatHistory.toggleSearch()" title="Qidirish" class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded-lg">
+                            <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <input id="chat-history-search" oninput="window.ChatHistory && ChatHistory.renderHistoryBar()" type="text" placeholder="Chatni qidirish..." class="hidden w-full px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs outline-none focus:border-brand-secondary" />
+                    <div id="chat-history-list" class="flex flex-col gap-0.5"></div>
+                </div>
+            </aside>
+
+            <!-- Asosiy chat oynasi -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto pb-4">
+                    <div class="glass-card rounded-3xl p-4 space-y-1.5">
+                        <p class="text-xs font-extrabold text-brand-secondary">⚖️ Yuridik Yordamchi — AI Maslahatchi</p>
+                        <p class="text-sm leading-relaxed text-slate-700">Assalomu alaykum! Huquqiy muammoingizni oddiy tilda yozing yoki 📎 tugmasi orqali `.pdf`/`.docx` hujjat yuklang. Men O‘zbekiston Konstitutsiyasi, Lex.uz va Advice.uz asosida qonuniy yechim beraman.</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 overflow-x-auto pb-2 mb-2">
+                    <button onclick="quickAsk('Ish beruvchi 2 oydan beri oylik maoshimni bermayapti')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">💼 Oylik berilmayapti</button>
+                    <button onclick="quickAsk('Tilxat orqali bergan qarzimni qaytarmayapti')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">💸 Qarzni undirish</button>
+                    <button onclick="quickAsk('Onlayn do‘kondan olgan tovarni 10 kun ichida qaytarmoqchiman')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">🛍️ Tovarni qaytarish</button>
+                </div>
+                <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                    <input id="chat-input" type="text" data-i18n-placeholder="ai_placeholder" placeholder="Huquqiy muammoingizni yozing..." class="flex-1 px-4 py-3.5 rounded-2xl glass-card text-sm outline-none focus:border-brand-secondary" />
+                    <button type="submit" class="ripple-btn px-5 py-3.5 rounded-2xl bg-brand-primary text-white font-extrabold text-sm">➤</button>
+                </form>
             </div>
-            <div class="flex gap-2 overflow-x-auto pb-2 mb-2">
-                <button onclick="quickAsk('Ish beruvchi 2 oydan beri oylik maoshimni bermayapti')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">💼 Oylik berilmayapti</button>
-                <button onclick="quickAsk('Tilxat orqali bergan qarzimni qaytarmayapti')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">💸 Qarzni undirish</button>
-                <button onclick="quickAsk('Onlayn do‘kondan olgan tovarni 10 kun ichida qaytarmoqchiman')" class="shrink-0 text-xs px-3 py-2 rounded-2xl glass-card hover:border-brand-secondary font-semibold">🛍️ Tovarni qaytarish</button>
-            </div>
-            <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
-                <input id="chat-input" type="text" data-i18n-placeholder="ai_placeholder" placeholder="Huquqiy muammoingizni yozing..." class="flex-1 px-4 py-3.5 rounded-2xl glass-card text-sm outline-none focus:border-brand-secondary" />
-                <button type="submit" class="ripple-btn px-5 py-3.5 rounded-2xl bg-brand-primary text-white font-extrabold text-sm">➤</button>
-            </form>
         </main>
 
         <!-- TAB 2: HUJJAT KONSTRUKTORI & A4 QOG'OZ -->
@@ -558,7 +574,7 @@
     <script src="./js/auth_strict.js?v=2"></script>
     <script src="./js/profile_edit.js"></script>
     <script src="./js/chat_docs.js?v=2"></script>
-    <script src="./js/chat_history.js?v=1"></script>
+    <script src="./js/chat_history.js?v=2"></script>
     <script src="./js/laws_db.js"></script>
     <script src="./js/quiz_module.js"></script>
     <script src="./js/legal_games.js?v=3"></script>
