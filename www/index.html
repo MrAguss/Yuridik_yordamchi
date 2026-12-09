@@ -283,7 +283,16 @@
         </main>
 
         <!-- TAB 1: AI YURIDIK MASLAHATCHI -->
-        <main id="tab-ai" class="tab-view hidden flex-1 flex flex-col max-w-4xl w-full mx-auto p-4">
+        <main id="tab-ai" class="tab-view hidden flex-1 flex flex-col max-w-4xl w-full mx-auto p-4 gap-3">
+            <!-- Chatlar tarixi paneli -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.ChatHistory && ChatHistory.newChat()" class="ripple-btn shrink-0 px-3.5 py-2 rounded-2xl bg-brand-primary text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm">
+                    <span>＋</span>
+                    <span>Yangi chat</span>
+                </button>
+                <div id="chat-history-list" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1"></div>
+            </div>
+
             <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto pb-4">
                 <div class="glass-card rounded-3xl p-4 space-y-1.5">
                     <p class="text-xs font-extrabold text-brand-secondary">⚖️ Yuridik Yordamchi — AI Maslahatchi</p>
@@ -408,12 +417,13 @@
         </main>
 
         <!-- ANDROID BOTTOM NAVIGATION -->
-        <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-5 py-2 px-1">
-            <button onclick="switchTab('dashboard')" class="nav-item flex flex-col items-center gap-1 py-1 text-brand-primary font-bold text-[11px]" data-tab="dashboard"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Asosiy</span></button>
-            <button onclick="switchTab('ai')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="ai"><i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="nav_ai">AI Yurist</span></button>
-            <button onclick="switchTab('docs')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="docs"><i data-lucide="file-text" class="w-4 h-4"></i><span data-i18n="nav_docs">Hujjatlar</span></button>
-            <button onclick="switchTab('laws')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="laws"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_laws">Qonunlar</span></button>
-            <button id="nav-quiz-btn" type="button" onclick="openQuizModal()" class="flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]"><i data-lucide="award" class="w-4 h-4"></i><span>Testlar</span></button>
+        <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-6 py-2 px-1">
+            <button onclick="switchTab('dashboard')" class="nav-item flex flex-col items-center gap-1 py-1 text-brand-primary font-bold text-[10px]" data-tab="dashboard"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Asosiy</span></button>
+            <button onclick="switchTab('ai')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px]" data-tab="ai"><i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="nav_ai">AI Yurist</span></button>
+            <button onclick="switchTab('docs')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px]" data-tab="docs"><i data-lucide="file-text" class="w-4 h-4"></i><span data-i18n="nav_docs">Hujjatlar</span></button>
+            <button onclick="switchTab('laws')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px]" data-tab="laws"><i data-lucide="book-open" class="w-4 h-4"></i><span data-i18n="nav_laws">Qonunlar</span></button>
+            <button id="nav-quiz-btn" type="button" onclick="openQuizModal()" class="flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px]"><i data-lucide="award" class="w-4 h-4"></i><span>Testlar</span></button>
+            <button id="nav-games-btn" type="button" onclick="openQuizModal(); window.LegalGames && LegalGames.renderHub()" class="flex flex-col items-center gap-1 py-1 text-amber-600 font-bold text-[10px]"><i data-lucide="gamepad-2" class="w-4 h-4"></i><span>O‘yinlar</span></button>
         </nav>
     </div>
 
@@ -547,11 +557,12 @@
     <script src="./js/app.js"></script>
     <script src="./js/auth_strict.js?v=2"></script>
     <script src="./js/profile_edit.js"></script>
-    <script src="./js/chat_docs.js"></script>
+    <script src="./js/chat_docs.js?v=2"></script>
+    <script src="./js/chat_history.js?v=1"></script>
     <script src="./js/laws_db.js"></script>
     <script src="./js/quiz_module.js"></script>
-    <script src="./js/legal_games.js?v=2"></script>
-    <script src="./js/quiz_ui.js?v=2"></script>
+    <script src="./js/legal_games.js?v=3"></script>
+    <script src="./js/quiz_ui.js?v=3"></script>
     <script src="./js/admin_gate.js"></script>
 </body>
 </html>

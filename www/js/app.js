@@ -337,44 +337,85 @@ async function handleChatSubmit(e) {
     const hasDoc = typeof attachedChatFile !== "undefined" && attachedChatFile !== null;
     if (!rawQ && !hasDoc) return;
     const q = rawQ || "Yuklangan hujjatni yuridik tahlil qilib bering.";
+    const docName = hasDoc ? attachedChatFile.name : "";
     input.value = "";
 
     const box = document.getElementById("chat-messages");
+    if (box.children.length === 1 && !box.querySelector(".ai-text")) {
+        box.innerHTML = "";
+    }
+
+    const recentHistory = (window.ChatHistory && typeof window.ChatHistory.getRecentHistory === "function")
+        ? window.ChatHistory.getRecentHistory(6)
+        : [];
+
+    if (window.ChatHistory && typeof window.ChatHistory.appendMessage === "function") {
+        window.ChatHistory.appendMessage({ role: "user", text: q, fileName: docName });
+    }
+
     const userBubble = document.createElement("div");
-    userBubble.className = "ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-emerald-500 text-white font-semibold text-sm p-3.5 shadow-sm";
-    userBubble.textContent = hasDoc ? `📎 ${attachedChatFile.name}\n${q}` : q;
+    userBubble.className = "ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-brand-primary text-white font-medium text-sm p-3.5 shadow-sm whitespace-pre-wrap";
+    userBubble.textContent = docName ? `📎 ${docName}\n${q}` : q;
     box.appendChild(userBubble);
 
     const aiCard = document.createElement("div");
-    aiCard.className = "glass-card rounded-3xl p-4 border border-emerald-500/20 space-y-2.5";
-    aiCard.innerHTML = `<p class="text-xs font-bold text-brand-secondary">⚖️ Yuridik Yordamchi AI</p><div class="ai-text text-sm leading-relaxed">Tahlil qilinmoqda...</div><div class="ai-actions hidden pt-2 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2"></div>`;
+    aiCard.className = "glass-card rounded-3xl rounded-bl-md p-4 border border-stone-200 space-y-2.5 shadow-sm";
+    aiCard.innerHTML = `
+        <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold text-brand-secondary">⚖️ Yuridik Yordamchi AI</p>
+            <button type="button" class="copy-trigger hidden text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-600 font-semibold">📋 Nusxa</button>
+        </div>
+        <div class="ai-text text-sm leading-relaxed text-slate-800">
+            <span class="inline-flex items-center gap-1.5 text-slate-500">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                Tahlil qilinmoqda...
+            </span>
+        </div>
+        <div class="ai-actions hidden pt-2 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2"></div>`;
     box.appendChild(aiCard);
     box.scrollTop = box.scrollHeight;
 
     const lang = localStorage.getItem("lexpro_lang") || "uz";
     let res;
     try {
-        res = hasDoc ? await window.sendChatWithDoc(q) : await AIAudioManager.askLegalQuestion(q, lang);
+        res = hasDoc ? await window.sendChatWithDoc(q, recentHistory) : await AIAudioManager.askLegalQuestion(q, lang, recentHistory);
     } catch (err) {
         res = { success: false, answer: "So‘rovni bajarishda kutilmagan xatolik yuz berdi.", sources: [] };
     }
     const answerText = (res && res.answer) ? res.answer : "Javob olinmadi.";
+    const sourcesList = (res && res.sources) || [];
     const textEl = aiCard.querySelector(".ai-text");
     const actionsEl = aiCard.querySelector(".ai-actions");
+    const copyBtn = aiCard.querySelector(".copy-trigger");
     const suggestedTplId = suggestTemplateForQuestion(q);
 
+    if (window.ChatHistory && typeof window.ChatHistory.appendMessage === "function") {
+        window.ChatHistory.appendMessage({
+            role: "ai",
+            text: answerText,
+            sources: sourcesList,
+            suggestedTplId
+        });
+    }
+
     AIAudioManager.typeText(textEl, answerText, () => {
-        const linksHtml = ((res && res.sources) || []).map(s => {
+        const linksHtml = sourcesList.map(s => {
             const safeUrl = /^https?:\/\//i.test(s.url || "") ? escapeHtml(s.url) : "#";
-            return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2.5 py-1 rounded-xl bg-slate-800 text-sky-400 hover:underline">🔗 ${escapeHtml(s.title)}</a>`;
+            return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-200 text-brand-secondary font-semibold hover:underline">🔗 ${escapeHtml(s.title)}</a>`;
         }).join("");
         actionsEl.innerHTML = `
             <div class="flex flex-wrap gap-1.5">${linksHtml}</div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="openSuggestedDoc('${suggestedTplId}')" class="ripple-btn px-3.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 font-bold text-xs">📄 Tayyor ariza yaratish</button>
-                <button type="button" class="speak-trigger ripple-btn px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">🔊 ${escapeHtml(t("listen_btn"))}</button>
+                <button type="button" onclick="openSuggestedDoc('${suggestedTplId}')" class="ripple-btn px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-xs">📄 Ariza yaratish</button>
+                <button type="button" class="speak-trigger ripple-btn px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs">🔊 ${escapeHtml(t("listen_btn"))}</button>
             </div>`;
         actionsEl.querySelector(".speak-trigger").onclick = () => startAudioPlayer(answerText);
+        if (copyBtn) {
+            copyBtn.classList.remove("hidden");
+            copyBtn.onclick = () => {
+                navigator.clipboard?.writeText(answerText).then(() => showToast("Javob nusxalandi ✓", "success")).catch(() => {});
+            };
+        }
         actionsEl.classList.remove("hidden");
         box.scrollTop = box.scrollHeight;
     });

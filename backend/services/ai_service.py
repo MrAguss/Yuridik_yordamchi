@@ -144,7 +144,7 @@ def search_knowledge_base(question: str, top_k: int = 5) -> list:
     return results
 
 
-def ask_legal_ai(question: str, lang: str = "uz", doc_text: str = "", system_prompt_override: str = "") -> dict:
+def ask_legal_ai(question: str, lang: str = "uz", doc_text: str = "", system_prompt_override: str = "", history: list = None) -> dict:
     """1-AI: 2 ta API kalit orqali Yuridik maslahatchi va hujjat tahlilchisi."""
     matches = search_knowledge_base(question + " " + doc_text[:500])
     rag_context = "\n".join(f"- {m['title']}: {m['content']}" for m in matches)
@@ -170,11 +170,22 @@ Javobni aniq va tushunarli strukturada ber:
 2. Sodda xalq tilida tushuntirish va amaliy tavsiya.
 Agar foydalanuvchi hujjat matni yuklagan bo‘lsa, shartnomadagi xavfli bandlar, jarimalar va majburiyatlarni alohida tahlil qilib ber."""
 
+    history_lines = []
+    if isinstance(history, list):
+        for msg in history[-6:]:
+            if not isinstance(msg, dict):
+                continue
+            role = "Foydalanuvchi" if msg.get("role") == "user" else "AI Yurist"
+            txt = str(msg.get("text") or "").strip()[:600]
+            if txt:
+                history_lines.append(f"{role}: {txt}")
+    history_block = ("\n\nOLDINGI SUHBAT TARIXI:\n" + "\n".join(history_lines)) if history_lines else ""
+
     system_prompt = f"""{base_instruction}
 {lang_rule}
 
 BAZA KONTEKSTI:
-{rag_context}
+{rag_context}{history_block}
 """
 
     user_content = question

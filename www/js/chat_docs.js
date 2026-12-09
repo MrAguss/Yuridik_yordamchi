@@ -15,14 +15,14 @@ document.addEventListener("DOMContentLoaded", () => {
     attachBtn.type = "button";
     attachBtn.id = "chat-attach-btn";
     attachBtn.title = "PDF yoki DOCX yuklash";
-    attachBtn.className = "ripple-btn px-3 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold shrink-0";
+    attachBtn.className = "ripple-btn px-3.5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-700 text-sm font-bold shrink-0";
     attachBtn.textContent = "📎";
     attachBtn.onclick = () => fileInput.click();
 
     const badge = document.createElement("div");
     badge.id = "chat-file-badge";
-    badge.className = "hidden mb-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between";
-    badge.innerHTML = `<span id="chat-file-name" class="truncate font-semibold"></span><button type="button" onclick="clearChatDoc()" class="ml-2 text-rose-400 font-bold">✕</button>`;
+    badge.className = "hidden mb-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between";
+    badge.innerHTML = `<span id="chat-file-name" class="truncate font-semibold"></span><button type="button" onclick="clearChatDoc()" class="ml-2 text-rose-500 font-bold">✕</button>`;
 
     formRow.parentElement.insertBefore(badge, formRow);
     formRow.prepend(attachBtn);
@@ -54,7 +54,7 @@ window.clearChatDoc = function() {
 };
 
 // Xabar yuborilganda biriktirilgan PDF/DOCX faylni Backend'ga jo'natish ko'prigi
-window.sendChatWithDoc = async function(questionText) {
+window.sendChatWithDoc = async function(questionText, history = []) {
     const apiBase = localStorage.getItem("lexpro_api_url") || (typeof AIAudioManager !== "undefined" ? AIAudioManager.getApiBase() : "http://127.0.0.1:5000");
     if (!apiBase) {
         return { success: false, answer: "Backend server havolasi (URL) ulanmagan!", sources: [] };
@@ -62,6 +62,9 @@ window.sendChatWithDoc = async function(questionText) {
     const formData = new FormData();
     formData.append("question", questionText || "Ushbu hujjatni yuridik tahlil qilib bering.");
     formData.append("lang", localStorage.getItem("lexpro_lang") || "uz");
+    if (Array.isArray(history) && history.length) {
+        formData.append("history", JSON.stringify(history));
+    }
     if (typeof AIAudioManager !== "undefined" && typeof AIAudioManager.getCustomPrompt === "function") {
         const customPrompt = AIAudioManager.getCustomPrompt();
         if (customPrompt) formData.append("system_prompt", customPrompt);
