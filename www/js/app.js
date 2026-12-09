@@ -752,29 +752,72 @@ function downloadCurrentPDF() {
 }
 
 // QONUNLAR BAZASI
+const LAW_CATEGORIES = [
+    { code: "Konstitutsiya", icon: "🏛️", title: "Konstitutsiya", desc: "Asosiy qonun va inson huquqlari", bg: "bg-indigo-50 border-indigo-200 text-indigo-900" },
+    { code: "Transport", icon: "🚗", title: "Transport & YPX", desc: "YHQ, radar, jarima va sug‘urta", bg: "bg-sky-50 border-sky-200 text-sky-900" },
+    { code: "Mehnat", icon: "💼", title: "Mehnat huquqi", desc: "Ish haqi, ta’til, sinov muddati", bg: "bg-emerald-50 border-emerald-200 text-emerald-900" },
+    { code: "Fuqarolik", icon: "💰", title: "Fuqarolik & Qarz", desc: "Tilxat, shartnoma va kredit", bg: "bg-amber-50 border-amber-200 text-amber-900" },
+    { code: "Uy-joy", icon: "🏠", title: "Uy-joy & Ijara", desc: "Daxlsizlik va ijara nizolari", bg: "bg-teal-50 border-teal-200 text-teal-900" },
+    { code: "Iste'molchi", icon: "🛍️", title: "Iste’molchi", desc: "Tovar qaytarish va kafolat", bg: "bg-orange-50 border-orange-200 text-orange-900" },
+    { code: "Ma'muriy", icon: "⚖️", title: "Ma’muriy & Jinoyat", desc: "Javobgarlik yoshi va pasport", bg: "bg-rose-50 border-rose-200 text-rose-900" },
+    { code: "Oila", icon: "👨‍👩‍👧", title: "Oila huquqi", desc: "Nikoh yoshi va aliment tartibi", bg: "bg-pink-50 border-pink-200 text-pink-900" },
+    { code: "Darslik", icon: "📚", title: "8–11 Darsliklar", desc: "Davlat va huquq asoslari", bg: "bg-purple-50 border-purple-200 text-purple-900" }
+];
+
 function filterLaws(code) {
     activeLawFilter = code;
     document.querySelectorAll(".law-filter-btn").forEach(b => {
         const act = b.dataset.code === code;
-        b.className = `law-filter-btn px-3.5 py-1.5 rounded-2xl text-xs font-bold ${act ? "bg-brand-primary text-white" : "glass-card"}`;
+        if (act) {
+            b.className = "law-filter-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-brand-primary text-white font-bold text-xs shadow-sm";
+        } else {
+            b.className = "law-filter-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-700 text-xs font-bold";
+        }
     });
     renderLawsList();
 }
 
 function renderLawsList() {
-    const q = (document.getElementById("law-search-input")?.value || "").toLowerCase();
+    const q = (document.getElementById("law-search-input")?.value || "").trim().toLowerCase();
+    const catGrid = document.getElementById("laws-categories-grid");
+    if (catGrid) {
+        if (activeLawFilter === "ALL" && !q) {
+            catGrid.classList.remove("hidden");
+            catGrid.innerHTML = LAW_CATEGORIES.map(c => {
+                const count = LEXPRO_DATA.laws.filter(l => l.code === c.code).length;
+                return `
+                    <button type="button" onclick="filterLaws('${c.code.replace(/'/g, "\\'")}')" class="text-left p-3.5 rounded-2xl border-2 ${c.bg} hover:scale-[1.02] transition shadow-sm space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">${c.icon}</span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80">${count} ta</span>
+                        </div>
+                        <div class="font-extrabold text-xs">${escapeHtml(c.title)}</div>
+                        <div class="text-[10px] opacity-80 leading-snug">${escapeHtml(c.desc)}</div>
+                    </button>
+                `;
+            }).join("");
+        } else {
+            catGrid.classList.add("hidden");
+        }
+    }
+
     const list = LEXPRO_DATA.laws.filter(l => {
         const matchCode = activeLawFilter === "ALL" || l.code === activeLawFilter;
-        const matchText = (l.title || "").toLowerCase().includes(q)
+        const matchText = !q
+            || (l.title || "").toLowerCase().includes(q)
             || (l.article || "").toLowerCase().includes(q)
+            || (l.code || "").toLowerCase().includes(q)
             || (l.simple || "").toLowerCase().includes(q)
             || (l.official || "").toLowerCase().includes(q);
         return matchCode && matchText;
     });
 
+    const badge = document.getElementById("laws-count-badge");
+    if (badge) badge.textContent = `${list.length} ta modda`;
+
     const container = document.getElementById("laws-container");
     if (!list.length) {
-        container.innerHTML = `<div class="glass-card rounded-3xl p-5 text-center text-xs text-slate-400">Mos qonun yoki modda topilmadi.</div>`;
+        container.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-6 text-center text-xs text-slate-400">Mos qonun yoki modda topilmadi. Qidiruv so‘zini o‘zgartirib ko‘ring.</div>`;
         return;
     }
 
