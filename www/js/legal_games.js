@@ -1036,25 +1036,25 @@
         const nextLabel = nextRank ? `${nextRank.title} • ${nextRank.min} XP` : "Maksimal unvon!";
 
         container.innerHTML = `
-            <div class="rounded-3xl bg-gradient-to-br from-[#071514] via-[#0B1D1B] to-[#0F172A] border border-emerald-500/25 p-5 sm:p-7 text-slate-100 shadow-2xl space-y-6">
-                <!-- Top XP Banner -->
-                <div class="rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900/90 to-amber-950/50 border border-emerald-500/30 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="rounded-3xl bg-gradient-to-br from-[#141132] via-[#1B133A] to-[#0F172A] border border-purple-500/30 p-5 sm:p-7 text-slate-100 shadow-2xl space-y-6">
+                <!-- Top Vibrant XP Banner -->
+                <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
                     <div class="flex-1 space-y-2.5">
                         <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-2xl">${rank.icon}</div>
+                            <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-2xl shadow">${rank.icon}</div>
                             <div>
-                                <div class="text-base sm:text-lg font-extrabold text-white">${rank.title} <span class="text-amber-300">• ${st.xp} XP</span></div>
-                                <div class="text-xs text-slate-400">Keyingi daraja: <span class="text-emerald-300 font-semibold">${nextLabel}</span></div>
+                                <div class="text-base sm:text-lg font-extrabold text-white">${rank.title} <span class="text-amber-200">• ${st.xp} XP</span></div>
+                                <div class="text-xs text-white/90">Keyingi daraja: <span class="font-bold text-amber-100">${nextLabel}</span></div>
                             </div>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 transition-all duration-500" style="width:${pct}%"></div>
+                        <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-emerald-300 via-amber-300 to-white transition-all duration-500" style="width:${pct}%"></div>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-emerald-300">🎮 O‘yinlar: ${st.gamesPlayed}</div>
-                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-amber-300">🏆 Kazuslar: ${st.casesSolved}</div>
-                        <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold text-sky-300">🔥 Rekord: ${st.bestStreak}x</div>
+                        <div class="px-3.5 py-2 rounded-xl bg-black/25 border border-white/20 text-xs font-bold text-white">🎮 O‘yinlar: ${st.gamesPlayed}</div>
+                        <div class="px-3.5 py-2 rounded-xl bg-black/25 border border-white/20 text-xs font-bold text-white">🏆 Kazuslar: ${st.casesSolved}</div>
+                        <div class="px-3.5 py-2 rounded-xl bg-black/25 border border-white/20 text-xs font-bold text-white">🔥 Rekord: ${st.bestStreak}x</div>
                     </div>
                 </div>
 
