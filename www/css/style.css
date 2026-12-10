@@ -189,7 +189,8 @@ body {
 #lexpro-quiz-modal .text-white,
 #lexpro-admin-drawer .text-white,
 #lexpro-secret-gate-modal .text-white,
-#auth-screen .text-white {
+#auth-screen .text-white,
+#login-screen .text-white {
     color: #FFFFFF !important;
 }
 .bg-hero-gradient .text-slate-200,
@@ -203,7 +204,8 @@ body {
 #lexpro-quiz-modal .text-slate-200,
 #lexpro-admin-drawer .text-slate-100,
 #lexpro-admin-drawer .text-slate-200,
-#auth-screen .text-slate-200 {
+#auth-screen .text-slate-200,
+#login-screen .text-slate-200 {
     color: #E2E8F0;
 }
 #lexpro-quiz-modal .text-slate-300,
@@ -211,7 +213,9 @@ body {
 #lexpro-admin-drawer .text-slate-300,
 #lexpro-admin-drawer .text-slate-400,
 #auth-screen .text-slate-300,
-#auth-screen .text-slate-400 {
+#auth-screen .text-slate-400,
+#login-screen .text-slate-300,
+#login-screen .text-slate-400 {
     color: #94A3B8;
 }
 
