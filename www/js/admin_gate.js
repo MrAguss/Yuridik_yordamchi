@@ -71,18 +71,34 @@
     }
 
     const OWNER_HASHES = new Set([
-        hashStr("mengtorayev davronbek toshpolat ogli|10.08.2007|952120785|surxondaryo|denov"),
-        hashStr("mengtorayev davronbek toshpolat ogli|2007-08-10|952120785|surxondaryo|denov")
+        "7e1fb84d33d819fe6c0765cdbac454982ede97519fe4b5a486833640b1447e9a",
+        "7cf8a9c388538665f28367f6b24c10610b5a436c9729e8e307ed8356b857d335"
     ]);
-    const SECRET_CODE_HASH = hashStr("Mr.Aguss");
+    const SECRET_CODE_HASH = "c849f3de71f860e8d53606a921750d939a6a5495c68ef6fc01f4edd6fa40fac7";
 
     const KEYS = {
         SESSION_UNLOCKED: "lexpro_admin_session_ok",
+        ADMIN_TOKEN: "lexpro_admin_token",
         DISMISSED_ONCE: "lexpro_admin_prompt_dismissed",
         RESOURCES: "lexpro_admin_resources_v1",
         QUIZZES: "lexpro_admin_quizzes_v1",
         AI_CFG: "lexpro_admin_ai_config_v1"
     };
+
+    function escAdm(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function getAdminToken() {
+        const stored = localStorage.getItem(KEYS.ADMIN_TOKEN);
+        if (stored) return stored;
+        return isAdminUnlocked() ? SECRET_CODE_HASH : "";
+    }
 
     const DEFAULT_PROMPT = `Sen LexPro («Yurist Yordamchi») — O‘zbekiston Respublikasi qonunchiligiga asoslangan rasmiy AI Yuridik Maslahatchisan.
 QAT'IY QOIDA: Faqat O‘zbekiston Respublikasi Konstitutsiyasi, kodekslari, lex.uz, advice.uz va 8–11-sinf «Davlat va huquq asoslari» darsliklariga tayan.
@@ -223,6 +239,7 @@ Javobni ikki qismda ber:
             if (verifySecretCode(val)) {
                 localStorage.setItem(KEYS.SESSION_UNLOCKED, "1");
                 sessionStorage.setItem(KEYS.SESSION_UNLOCKED, "1");
+                localStorage.setItem(KEYS.ADMIN_TOKEN, hashStr(String(val || "").trim()));
                 sessionStorage.removeItem(KEYS.DISMISSED_ONCE);
                 modal.remove();
                 enableAdminWorkspace();
@@ -460,6 +477,7 @@ Javobni ikki qismda ber:
         document.getElementById("logout-admin-drawer").onclick = () => {
             localStorage.removeItem(KEYS.SESSION_UNLOCKED);
             sessionStorage.removeItem(KEYS.SESSION_UNLOCKED);
+            localStorage.removeItem(KEYS.ADMIN_TOKEN);
             drawer.classList.add("hidden");
             document.getElementById("admin-mode-floating-btn")?.remove();
             if (typeof showToast === "function") showToast("Admin rejimidan chiqildi", "info");
@@ -554,7 +572,11 @@ Javobni ikki qismda ber:
                     ? `${base}/api/admin/resources/${encodeURIComponent(editingResourceId)}`
                     : `${base}/api/admin/resources`;
                 const method = editingResourceId ? "PUT" : "POST";
-                const resp = await fetch(url, { method, body: formData });
+                const resp = await fetch(url, {
+                    method,
+                    headers: { "X-Admin-Token": getAdminToken() },
+                    body: formData
+                });
                 const data = await resp.json().catch(() => null);
                 if (!resp.ok || !data || !data.success) {
                     throw new Error((data && data.message) || "Server xatosi");
@@ -642,7 +664,10 @@ Javobni ikki qismda ber:
             try {
                 const r = await fetch(`${url}/api/admin/ai-config`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Admin-Token": getAdminToken()
+                    },
                     body: JSON.stringify({ apiKey: key })
                 });
                 const d = await r.json();
@@ -698,16 +723,16 @@ Javobni ikki qismda ber:
                 <div class="p-3 rounded-xl bg-slate-900 border ${r.active === false ? "border-slate-800/60 opacity-60" : "border-slate-800"} flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-emerald-400 font-bold">[${r.category}]</span>
-                            <b>${r.title}</b>
-                            ${r.fileName && r.fileName !== "Admin Baza" ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold">📎 ${r.fileName}</span>` : ""}
+                            <span class="text-emerald-400 font-bold">[${escAdm(r.category)}]</span>
+                            <b>${escAdm(r.title)}</b>
+                            ${r.fileName && r.fileName !== "Admin Baza" ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold">📎 ${escAdm(r.fileName)}</span>` : ""}
                         </div>
-                        <div class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">${r.summary || ""}</div>
+                        <div class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">${escAdm(r.summary || "")}</div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" title="Faol/Nofaol" onclick="window._toggleAdmRes('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-800 text-xs">${r.active === false ? "⏸️" : "✅"}</button>
-                        <button type="button" title="Tahrirlash" onclick="window._editAdmRes('${r.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️</button>
-                        <button type="button" title="O‘chirish" onclick="window._delAdmRes('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-bold">🗑️</button>
+                        <button type="button" title="Faol/Nofaol" onclick="window._toggleAdmRes('${escAdm(r.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 text-xs">${r.active === false ? "⏸️" : "✅"}</button>
+                        <button type="button" title="Tahrirlash" onclick="window._editAdmRes('${escAdm(r.id)}')" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️</button>
+                        <button type="button" title="O‘chirish" onclick="window._delAdmRes('${escAdm(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-bold">🗑️</button>
                     </div>
                 </div>
             `).join("") : `<div class="text-xs text-slate-500">Hozircha qo‘shimcha resurs yo‘q.</div>`;
@@ -718,8 +743,8 @@ Javobni ikki qismda ber:
             const list = JSON.parse(localStorage.getItem(KEYS.QUIZZES) || "[]");
             qBox.innerHTML = list.length ? list.map(q => `
                 <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-xs">
-                    <div><b>${q.q}</b><div class="text-[11px] text-emerald-400">✔ ${q.options[q.answer]}</div></div>
-                    <button onclick="window._delAdmQuiz('${q.id}')" class="text-rose-400 font-bold px-2">🗑️</button>
+                    <div><b>${escAdm(q.q)}</b><div class="text-[11px] text-emerald-400">✔ ${escAdm((q.options || [])[q.answer])}</div></div>
+                    <button onclick="window._delAdmQuiz('${escAdm(q.id)}')" class="text-rose-400 font-bold px-2">🗑️</button>
                 </div>
             `).join("") : `<div class="text-xs text-slate-500">Hozircha qo‘shimcha test yo‘q.</div>`;
         }
@@ -814,8 +839,7 @@ Javobni ikki qismda ber:
             const logoZone = target.closest && (
                 target.closest("#auth-screen .flex.items-center.gap-2\\.5") ||
                 target.closest("aside .flex.items-center.gap-3") ||
-                target.closest("header .flex.items-center.gap-2\\.5") ||
-                target.closest("header .flex.items-center.gap-2")
+                target.closest("header .flex.items-center.gap-2\\.5")
             );
             if (!logoZone) return;
             tapCount++;

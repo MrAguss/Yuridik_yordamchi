@@ -128,10 +128,6 @@ function applyTranslations() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    applyTranslations();
-});
-
 function calcAge(dobStr) {
     const parts = String(dobStr || "").split("-").map(Number);
     if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
@@ -145,117 +141,8 @@ function calcAge(dobStr) {
     return age;
 }
 
-function goAuthStep(step) {
-    if (step === 2) {
-        if (!document.getElementById("agree-terms").checked) {
-            return showToast("Davom etish uchun foydalanish shartlariga rozilik bildiring!", "error");
-        }
-    }
-    if (step === 3) {
-        const fio = document.getElementById("reg-fio").value.trim();
-        const phone = document.getElementById("reg-phone").value.trim();
-        const address = document.getElementById("reg-address").value.trim();
-        const dob = document.getElementById("reg-dob").value;
-        if (fio.length < 5 || phone.length < 9 || !address || !dob) {
-            return showToast("Barcha shaxsiy maydonlarni to‘liq kiriting!", "error");
-        }
-        const age = calcAge(dob);
-        tempRegData = { fio, phone, address, dob, age, isAdult: age >= 18 };
-        document.getElementById("age-status-badge").textContent = tempRegData.isAdult ? t("adult_badge") : t("minor_badge");
-        document.getElementById("adult-fields").classList.toggle("hidden", !tempRegData.isAdult);
-        document.getElementById("minor-fields").classList.toggle("hidden", tempRegData.isAdult);
-    }
-    if (step === 4) {
-        if (tempRegData.isAdult) {
-            const pass = document.getElementById("reg-passport").value.trim().toUpperCase();
-            const jsh = document.getElementById("reg-jshshir").value.trim();
-            if (!/^[A-Z]{2}[0-9]{7}$/.test(pass)) return showToast("Pasport formati noto‘g‘ri (Masalan: AD1234567)", "error");
-            if (!/^[0-9]{14}$/.test(jsh)) return showToast("JSHSHIR 14 ta raqamdan iborat bo‘lishi shart!", "error");
-            if (!faceVerified) return showToast("Avval Face ID orqali yuzingizni tasdiqlang!", "warn");
-            tempRegData.docNumber = pass;
-            tempRegData.jshshir = jsh;
-            tempRegData.faceVerified = true;
-        } else {
-            const cert = document.getElementById("reg-birth-cert").value.trim();
-            const pPhone = document.getElementById("reg-parent-phone").value.trim();
-            if (cert.length < 5 || pPhone.length < 9) return showToast("Guvohnoma va ota-ona telefonini kiriting!", "error");
-            tempRegData.docNumber = cert;
-            tempRegData.parentPhone = pPhone;
-        }
-        const sigData = regSignPad.toDataURL();
-        if (!sigData) return showToast("Iltimos, doimiy imzoingizni chizing yoki yuklang!", "warn");
-        tempRegData.signature = sigData;
-    }
-
-    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`).classList.toggle("hidden", s !== step));
-    document.getElementById("auth-step-badge").textContent = `${step} / 4`;
-}
-
-async function startFaceIDScan() {
-    const wrap = document.getElementById("face-preview-wrap");
-    const video = document.getElementById("face-video");
-    const btn = document.getElementById("face-id-trigger");
-    wrap.classList.remove("hidden");
-
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-        video.srcObject = stream;
-        let pct = 0;
-        const iv = setInterval(() => {
-            pct += 20;
-            btn.textContent = `Skanerlanmoqda... ${pct}%`;
-            if (pct >= 100) {
-                clearInterval(iv);
-                stream.getTracks().forEach(tr => tr.stop());
-                faceVerified = true;
-                btn.className = "w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs";
-                btn.textContent = t("face_id_ok");
-                showToast("Face ID muvaffaqiyatli tasdiqlandi!", "success");
-            }
-        }, 450);
-    } catch (e) {
-        // Kamera ruxsati yo'q kompyuterlar uchun vizual skaner
-        let pct = 0;
-        const iv = setInterval(() => {
-            pct += 25;
-            btn.textContent = `Biometrik tekshiruv... ${pct}%`;
-            if (pct >= 100) {
-                clearInterval(iv);
-                faceVerified = true;
-                btn.className = "w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs";
-                btn.textContent = t("face_id_ok");
-                showToast("Shaxs tasdiqlandi ✓", "success");
-            }
-        }, 400);
-    }
-}
-
 function handleRegSignUpload(e) {
     regSignPad.loadFromImageFile(e.target.files[0], () => showToast("Imzo yuklandi va foni tozalandi ✓", "success"));
-}
-
-function pressPinDigit(d) {
-    if (pinBuffer.length >= 4) return;
-    pinBuffer += d;
-    updatePinDots();
-    if (pinBuffer.length === 4) {
-        setTimeout(() => {
-            if (isUnlockMode) {
-                const user = StorageManager.getUser();
-                if (user && user.pin === pinBuffer) {
-                    enterMainApp();
-                } else {
-                    showToast("PIN-kod noto‘g‘ri!", "error");
-                    clearPinDigits();
-                }
-            } else {
-                tempRegData.pin = pinBuffer;
-                StorageManager.saveUser(tempRegData);
-                showToast("Ro‘yxatdan o‘tish yakunlandi!", "success");
-                enterMainApp();
-            }
-        }, 200);
-    }
 }
 
 function backspacePin() {
@@ -308,9 +195,9 @@ function updateDashboardMetrics() {
         const sideName = document.getElementById("sidebar-user-name");
         const sideXp = document.getElementById("sidebar-user-xp");
 
-        if (docsEl) docsEl.textContent = `📄 ${docs.length} ta hujjat`;
-        if (chatsEl) chatsEl.textContent = `💬 ${chatsCount} ta chat`;
-        if (dashXpText) dashXpText.textContent = `Sizning darajangiz: ${rank.icon} ${rank.title} (${stats.xp} XP)`;
+        if (docsEl) docsEl.textContent = `📄 ${docs.length} ${t("docs_count_fmt")}`;
+        if (chatsEl) chatsEl.textContent = `💬 ${chatsCount} ${t("chats_count_fmt")}`;
+        if (dashXpText) dashXpText.textContent = `${t("your_level_lbl")} ${rank.icon} ${rank.title} (${stats.xp} XP)`;
 
         const ranksList = [
             { min: 0, title: "Tinglovchi" },
@@ -322,16 +209,22 @@ function updateDashboardMetrics() {
         const nextR = ranksList.find(r => stats.xp < r.min);
         const curR = [...ranksList].reverse().find(r => stats.xp >= r.min) || ranksList[0];
         const pct = nextR ? Math.min(100, Math.max(6, Math.round(((stats.xp - curR.min) / (nextR.min - curR.min)) * 100))) : 100;
-        if (dashXpNext) dashXpNext.textContent = nextR ? `Keyingi: ${nextR.title} (${nextR.min} XP)` : "Maksimal unvon!";
+        if (dashXpNext) dashXpNext.textContent = nextR ? `${t("next_level_lbl")} ${nextR.title} (${nextR.min} XP)` : t("max_rank_lbl");
         if (dashXpBar) dashXpBar.style.width = `${pct}%`;
 
-        if (sideName) sideName.textContent = (user && (user.firstname || user.fio)) ? (user.firstname || user.fio) : "Foydalanuvchi";
+        if (sideName) sideName.textContent = (user && (user.first || user.firstname || user.fio)) ? (user.first || user.firstname || user.fio) : t("default_user_lbl");
         if (sideXp) sideXp.textContent = `⚡ ${stats.xp} XP • ${rank.title}`;
+
+        const titleEl = document.getElementById("desktop-page-title");
+        if (titleEl) {
+            const activeTab = titleEl.dataset.activeTab || "dashboard";
+            titleEl.innerHTML = t(`bc_${activeTab}`);
+        }
 
         const recentBox = document.getElementById("dashboard-recent-docs");
         if (recentBox) {
             if (!docs.length) {
-                recentBox.innerHTML = `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-center text-xs text-slate-500">Hali hujjat yaratilmagan. «20+ A4 Arizalar» bo‘limidan birinchi arizangizni yarating.</div>`;
+                recentBox.innerHTML = `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-center text-xs text-slate-500">${escapeHtml(t("no_docs_dash"))}</div>`;
             } else {
                 recentBox.innerHTML = docs.slice(0, 4).map(d => `
                     <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 border border-stone-200">
@@ -372,16 +265,11 @@ function switchTab(tabName) {
         }
     });
 
-    const titles = {
-        dashboard: 'Bosh sahifa / <span class="text-slate-500 font-semibold">Ko‘rsatkichlar</span>',
-        ai: 'AI Yurist / <span class="text-slate-500 font-semibold">Maslahat & Tahlil</span>',
-        docs: 'Hujjatlar / <span class="text-slate-500 font-semibold">A4 Ariza Konstruktori</span>',
-        laws: 'Qonunlar / <span class="text-slate-500 font-semibold">Konstitutsiya & Kodekslar</span>',
-        games: 'Testlar & O‘yinlar / <span class="text-slate-500 font-semibold">Huquqiy Akademiya</span>',
-        profile: 'Profil / <span class="text-slate-500 font-semibold">Shaxsiy kabinet</span>'
-    };
     const titleEl = document.getElementById("desktop-page-title");
-    if (titleEl && titles[tabName]) titleEl.innerHTML = titles[tabName];
+    if (titleEl) {
+        titleEl.dataset.activeTab = tabName;
+        titleEl.innerHTML = t(`bc_${tabName}`);
+    }
 
     if (tabName === "dashboard") updateDashboardMetrics();
     if (tabName === "games" && window.LegalGames && typeof window.LegalGames.renderPageHub === "function") {
@@ -399,7 +287,7 @@ function toggleBrandTheme() {
     const isEmerald = document.body.classList.toggle("theme-emerald");
     localStorage.setItem("lexpro_brand_theme", isEmerald ? "emerald" : "navy");
     const lbl = document.getElementById("theme-label");
-    if (lbl) lbl.textContent = isEmerald ? "Zumrad" : "To‘q ko‘k";
+    if (lbl) lbl.textContent = t(isEmerald ? "theme_emerald" : "theme_navy");
     showToast(isEmerald ? "Zumrad (Emerald) mavzu yoqildi ✓" : "To‘q ko‘k (Navy) mavzu yoqildi ✓", "success");
 }
 
@@ -634,7 +522,9 @@ function closeDocBuilder() {
 
 function autoFillDocForm(silent = false) {
     const u = StorageManager.getUser();
+    const fallbackSig = localStorage.getItem("lexpro_default_signature") || null;
     if (!u) {
+        currentDocSignature = fallbackSig;
         if (!silent) {
             showToast("Avval Profil bo‘limidan ma'lumotlaringizni kiriting!", "warn");
             openProfileRegistration();
@@ -644,7 +534,7 @@ function autoFillDocForm(silent = false) {
     document.getElementById("doc-from").value = u.fio || "";
     document.getElementById("doc-passport").value = u.docNumber || "";
     document.getElementById("doc-phone").value = u.phone || "";
-    currentDocSignature = u.signature || null;
+    currentDocSignature = u.signature || fallbackSig;
     updateLiveA4Preview();
 }
 
@@ -752,8 +642,20 @@ function applySignatureToDoc() {
     const newSig = docSignPad.toDataURL();
     if (!newSig) return showToast("Avval imzo chizing yoki galereyadan tanlang!", "warn");
     currentDocSignature = newSig;
+    try { localStorage.setItem("lexpro_default_signature", newSig); } catch {}
+    const user = StorageManager.getUser();
+    if (user) {
+        user.signature = newSig;
+        StorageManager.saveUser(user);
+    }
     closeDocSignModal();
-    generateA4Document(true);
+    if (selectedTemplate && !document.getElementById("doc-builder-box")?.classList.contains("hidden")) {
+        updateLiveA4Preview();
+        showToast(t("sign_saved_toast"), "success");
+    } else {
+        renderProfile();
+        showToast(t("sign_saved_toast"), "success");
+    }
 }
 
 function downloadCurrentPDF() {
@@ -896,7 +798,7 @@ function renderProfile() {
     const curR = [...ranksList].reverse().find(r => stats.xp >= r.min) || ranksList[0];
     const pct = nextR ? Math.min(100, Math.max(6, Math.round(((stats.xp - curR.min) / (nextR.min - curR.min)) * 100))) : 100;
 
-    const fullName = u && u.fio ? u.fio : "Mehmon foydalanuvchi";
+    const fullName = u && u.fio ? u.fio : t("guest_user_lbl");
     const initials = fullName.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "YY";
     const userCode = u && u.createdAt ? `#YY-${String(new Date(u.createdAt).getTime()).slice(-4)}` : "#YY-9042";
 
@@ -909,7 +811,7 @@ function renderProfile() {
                     <div>
                         <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(fullName)}</h3>
                         <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">${rank.title}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-700">${escapeHtml(rank.title)}</span>
                             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700">${stats.xp} XP</span>
                         </div>
                     </div>
@@ -918,8 +820,8 @@ function renderProfile() {
             </div>
             <div class="space-y-1.5 pt-1">
                 <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                    <span>Keyingi daraja: ${nextR ? `${nextR.title} (${nextR.min} XP gacha)` : "Maksimal unvon!"}</span>
-                    <span>🔥 ${stats.gamesPlayed || 0} ta faollik</span>
+                    <span>${t("next_level_lbl")} ${nextR ? `${nextR.title} (${nextR.min} XP)` : t("max_rank_lbl")}</span>
+                    <span>🔥 ${stats.gamesPlayed || 0} ${t("activities_fmt")}</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
                     <div class="h-full bg-blue-600 transition-all duration-500" style="width:${pct}%"></div>
@@ -927,18 +829,20 @@ function renderProfile() {
             </div>
             ${u ? `<div class="text-xs text-slate-500 pt-1 space-y-0.5"><div>Hujjat: <strong class="text-slate-800">${escapeHtml(u.docNumber || "—")}</strong> • Tel: ${escapeHtml(u.phone || "—")}</div><div>Manzil: ${escapeHtml(u.address || "—")}</div></div>` : ""}
             <div class="pt-1">
-                <button type="button" onclick="typeof openProfileEditModal==='function' ? openProfileEditModal() : openProfileRegistration()" class="px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700">✏️ Ma’lumotlarni tahrirlash</button>
+                <button type="button" onclick="typeof openProfileEditModal==='function' ? openProfileEditModal() : openProfileRegistration()" class="px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700">${escapeHtml(t("edit_profile_btn"))}</button>
             </div>
         `;
     }
 
     const authCard = document.getElementById("profile-auth-card");
+    const hasCustomSig = Boolean((u && u.signature) || localStorage.getItem("lexpro_default_signature"));
     if (authCard) {
         if (!u) {
             authCard.innerHTML = `
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <h4 class="font-extrabold text-sm text-slate-900">🔐 Mehmon rejimi • Kirish va Elektron Imzo</h4>
+                        ${hasCustomSig ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">Imzo saqlangan ✓</span>` : ""}
                     </div>
                     <p class="text-xs text-slate-500 leading-relaxed">Hozircha shaxsiy profil to‘liq tasdiqlanmagan. Arizalarni avtomatik to‘ldirish, saqlash va E-IMZO bilan imzolash uchun profilni faollashtiring.</p>
                     <div class="flex flex-wrap gap-2 pt-1">
@@ -975,14 +879,14 @@ function renderProfile() {
     const pDocs = document.getElementById("prof-kpi-docs");
     const pChats = document.getElementById("prof-kpi-chats");
     const pXp = document.getElementById("prof-kpi-xp");
-    if (pDocs) pDocs.textContent = `${docs.length} ta ariza`;
-    if (pChats) pChats.textContent = `${chatsCount} ta maslahat`;
+    if (pDocs) pDocs.textContent = `${docs.length} ${t("claims_count_fmt")}`;
+    if (pChats) pChats.textContent = `${chatsCount} ${t("consults_count_fmt")}`;
     if (pXp) pXp.textContent = `${stats.xp} XP`;
 
     const savedBox = document.getElementById("saved-docs-list");
     if (savedBox) {
         if (!docs.length) {
-            savedBox.innerHTML = `<p class="text-slate-400 text-center py-6">Hozircha yaratilgan hujjatlar yo‘q.</p>`;
+            savedBox.innerHTML = `<p class="text-slate-400 text-center py-6">${escapeHtml(t("no_docs_prof"))}</p>`;
         } else {
             savedBox.innerHTML = `
                 <table class="w-full text-left text-xs">
@@ -1003,7 +907,7 @@ function renderProfile() {
                         `).join("")}
                     </tbody>
                 </table>
-                <div class="pt-2"><button type="button" onclick="switchTab('docs')" class="text-xs font-bold text-blue-600 hover:underline">Barcha hujjatlarni ko‘rish →</button></div>
+                <div class="pt-2"><button type="button" onclick="switchTab('docs')" class="text-xs font-bold text-blue-600 hover:underline">${escapeHtml(t("view_all_docs"))}</button></div>
             `;
         }
     }

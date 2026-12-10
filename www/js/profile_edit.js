@@ -2,38 +2,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const profileTab = document.getElementById("tab-profile");
     if (!profileTab) return;
 
-    // 1. Profil bo'limiga "Tahrirlash" tugmasini qo'shish
-    const editBtnWrap = document.createElement("div");
-    editBtnWrap.className = "mb-3 flex justify-end";
-    editBtnWrap.innerHTML = `
-        <button onclick="openProfileEditModal()" class="ripple-btn px-4 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold flex items-center gap-1.5">
-            ✏️ Ma'lumotlarni tahrirlash
-        </button>
-    `;
-    profileTab.prepend(editBtnWrap);
-
-    // 2. Tahrirlash oynasini (Modal) yaratish
+    // Tahrirlash oynasini (Modal) yaratish (Light va Dark rejimlariga mos)
     const modal = document.createElement("div");
     modal.id = "profile-edit-modal";
-    modal.className = "hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4";
+    modal.className = "hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4";
     modal.innerHTML = `
-        <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-slate-700 space-y-3 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="font-extrabold text-base text-white">✏️ Profilni tahrirlash</h3>
-                <button onclick="closeProfileEditModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        <div class="glass-card w-full max-w-md rounded-3xl p-5 border border-stone-200 space-y-3 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <h3 class="font-extrabold text-base text-slate-900">✏️ Profilni tahrirlash</h3>
+                <button type="button" onclick="closeProfileEditModal()" class="text-slate-500 hover:text-slate-900 text-lg font-bold px-2">✕</button>
             </div>
             <div class="space-y-2.5">
-                <input id="edit-lastname" type="text" maxlength="25" placeholder="Familiyangiz" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none" />
-                <input id="edit-firstname" type="text" maxlength="25" placeholder="Ismingiz" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none" />
-                <input id="edit-patronymic" type="text" maxlength="30" placeholder="Sharifingiz" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none" />
-                <input id="edit-phone" type="text" placeholder="+998 XX XXX XX XX" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none" />
-                <select id="edit-region" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none"><option value="">Viloyatingizni tanlang</option></select>
-                <select id="edit-district" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none"><option value="">Tumanni tanlang</option></select>
-                <input id="edit-street" type="text" maxlength="80" placeholder="Ko‘cha, uy raqami" class="w-full px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-emerald-500 outline-none" />
+                <input id="edit-lastname" type="text" maxlength="25" placeholder="Familiyangiz" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none" />
+                <input id="edit-firstname" type="text" maxlength="25" placeholder="Ismingiz" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none" />
+                <input id="edit-patronymic" type="text" maxlength="30" placeholder="Sharifingiz" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none" />
+                <input id="edit-phone" type="text" placeholder="+998 XX XXX XX XX" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none" />
+                <select id="edit-region" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none"><option value="">Viloyatingizni tanlang</option></select>
+                <select id="edit-district" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none"><option value="">Tumanni tanlang</option></select>
+                <input id="edit-street" type="text" maxlength="80" placeholder="Ko‘cha, uy raqami" class="w-full px-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-slate-900 focus:border-brand-secondary outline-none" />
             </div>
             <div class="flex gap-2 pt-2">
-                <button onclick="closeProfileEditModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-slate-300 font-bold text-sm">Bekor qilish</button>
-                <button onclick="saveProfileEdit()" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Saqlash</button>
+                <button type="button" onclick="closeProfileEditModal()" class="flex-1 py-2.5 rounded-2xl bg-stone-100 text-slate-700 font-bold text-sm">Bekor qilish</button>
+                <button type="button" onclick="saveProfileEdit()" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Saqlash</button>
             </div>
         </div>
     `;
@@ -78,7 +68,10 @@ function fillEditDistricts(region, selectedDistrict) {
 
 window.openProfileEditModal = function() {
     const user = StorageManager.getUser();
-    if (!user) return;
+    if (!user) {
+        if (typeof openProfileRegistration === "function") openProfileRegistration();
+        return;
+    }
     const parts = (user.fio || "").split(" ");
     document.getElementById("edit-lastname").value = user.last || parts[0] || "";
     document.getElementById("edit-firstname").value = user.first || parts[1] || "";

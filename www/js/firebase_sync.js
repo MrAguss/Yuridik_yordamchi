@@ -14,11 +14,51 @@
         "lexpro_games_stats_v1"
     ];
 
+    const FB_SCRIPTS = [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"
+    ];
+
     let app = null;
     let auth = null;
     let db = null;
     let currentUser = null;
     let syncTimer = null;
+    let sdkLoadPromise = null;
+    let authListenerBound = false;
+
+    function esc(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function loadFirebaseScripts() {
+        if (typeof firebase !== "undefined" && firebase.auth && firebase.firestore) {
+            return Promise.resolve(true);
+        }
+        if (sdkLoadPromise) return sdkLoadPromise;
+        sdkLoadPromise = FB_SCRIPTS.reduce((chain, src) => {
+            return chain.then(() => new Promise((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                const s = document.createElement("script");
+                s.src = src;
+                s.async = false;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error("Firebase SDK yuklanmadi: " + src));
+                document.head.appendChild(s);
+            }));
+        }, Promise.resolve()).then(() => true).catch((err) => {
+            console.warn("[Firebase] SDK yuklashda xatolik:", err);
+            sdkLoadPromise = null;
+            return false;
+        });
+        return sdkLoadPromise;
+    }
 
     function getStoredConfig() {
         try {
@@ -48,6 +88,8 @@
         auth = null;
         db = null;
         app = null;
+        authListenerBound = false;
+        updateUI();
     }
 
     function isConfigured() {
@@ -56,8 +98,15 @@
 
     function init() {
         const cfg = getStoredConfig();
-        if (!cfg || typeof firebase === "undefined") {
+        if (!cfg) {
             updateUI();
+            return false;
+        }
+        if (typeof firebase === "undefined" || !firebase.auth || !firebase.firestore) {
+            updateUI();
+            loadFirebaseScripts().then((loaded) => {
+                if (loaded) init();
+            });
             return false;
         }
         try {
@@ -69,13 +118,17 @@
             auth = firebase.auth();
             db = firebase.firestore();
 
-            auth.onAuthStateChanged(async (user) => {
-                currentUser = user || null;
-                if (currentUser) {
-                    await pullFromCloud();
-                }
-                updateUI();
-            });
+            if (!authListenerBound) {
+                authListenerBound = true;
+                auth.onAuthStateChanged(async (user) => {
+                    currentUser = user || null;
+                    if (currentUser) {
+                        await pullFromCloud();
+                    }
+                    updateUI();
+                });
+            }
+            updateUI();
             return true;
         } catch (err) {
             console.warn("[Firebase] Init xatoligi:", err);
@@ -85,10 +138,17 @@
     }
 
     async function signInWithGoogle() {
+        if (!getStoredConfig()) {
+            if (typeof showToast === "function") {
+                showToast("Avval Admin Panel → AI & API bo‘limida Firebase Config kiriting!", "warn");
+            }
+            return;
+        }
         if (!auth) {
-            if (!init() || !auth) {
+            const loaded = await loadFirebaseScripts();
+            if (!loaded || !init() || !auth) {
                 if (typeof showToast === "function") {
-                    showToast("Avval Admin Panel → AI & API bo‘limida Firebase Config kiriting!", "warn");
+                    showToast("Firebase SDK yuklanmadi (internet aloqasini tekshiring).", "error");
                 }
                 return;
             }
@@ -183,10 +243,11 @@
             return;
         }
         if (currentUser) {
+            const safeLabel = esc(currentUser.email || currentUser.displayName || "Google");
             slot.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
                     <div class="min-w-0">
-                        <div class="font-bold text-emerald-800 truncate">🔥 Bulut ulangan: ${currentUser.email || currentUser.displayName || "Google"}</div>
+                        <div class="font-bold text-emerald-800 truncate">🔥 Bulut ulangan: ${safeLabel}</div>
                         <div class="text-[10px] text-emerald-600">Chatlar, hujjatlar va XP sinxronlanmoqda</div>
                     </div>
                     <div class="flex gap-1.5 shrink-0">

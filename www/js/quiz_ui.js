@@ -236,8 +236,8 @@ function renderQuizSetup(modal) {
 
 window.updateQuizChapters = function() {
     const idx = document.getElementById("quiz-book-select").value;
-    const chaps = QUIZ_BOOKS[idx].chapters;
-    document.getElementById("quiz-chapter-select").innerHTML = chaps.map(c => `<option value="${c}">${c}</option>`).join("");
+    const chaps = (QUIZ_BOOKS[idx] && QUIZ_BOOKS[idx].chapters) || [];
+    document.getElementById("quiz-chapter-select").innerHTML = chaps.map(c => `<option value="${escapeQuizHtml(c)}">${escapeQuizHtml(c)}</option>`).join("");
 };
 
 window.startLiveQuiz = async function() {
@@ -409,16 +409,3 @@ function finishQuiz() {
     `;
 }
 
-// Pastki navigatsiya paneliga "🎓 Testlar" tugmasi index.html da bo'lmasa qo'shish
-document.addEventListener("DOMContentLoaded", () => {
-    const mobileNav = document.getElementById("mobile-bottom-nav") || document.querySelector("body nav:last-of-type");
-    if (mobileNav && !document.getElementById("nav-quiz-btn")) {
-        const btn = document.createElement("button");
-        btn.id = "nav-quiz-btn";
-        btn.type = "button";
-        btn.onclick = openQuizModal;
-        btn.className = "flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-emerald-400 font-bold text-[11px] transition";
-        btn.innerHTML = `<span class="text-lg">🎓</span><span>Testlar</span>`;
-        mobileNav.appendChild(btn);
-    }
-});
