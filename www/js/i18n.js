@@ -496,7 +496,14 @@ const I18N_DYNAMIC = {
         no_docs_prof: "Hozircha yaratilgan hujjatlar yo‘q.",
         view_all_docs: "Barcha hujjatlarni ko‘rish →",
         edit_profile_btn: "✏️ Ma’lumotlarni tahrirlash",
-        sign_saved_toast: "Elektron imzo saqlandi ✓"
+        sign_saved_toast: "Elektron imzo saqlandi ✓",
+        already_have_account: "Allaqachon hisobingiz bormi?",
+        login_btn: "Hisobga kirish",
+        login_title: "Hisobga kirish",
+        login_subtitle: "Avval yaratilgan profilingizga PIN-kod yoki Google orqali kiring",
+        login_pin_btn: "PIN-kod orqali kirish",
+        login_google_btn: "Google hisob bilan kirish",
+        back_to_register_btn: "← Yangi hisob yaratish (Ro‘yxatdan o‘tish)"
     },
     ru: {
         bc_dashboard: 'Главная / <span class="text-slate-500 font-semibold">Показатели</span>',
@@ -519,7 +526,14 @@ const I18N_DYNAMIC = {
         no_docs_prof: "Созданных документов пока нет.",
         view_all_docs: "Посмотреть все документы →",
         edit_profile_btn: "✏️ Редактировать данные",
-        sign_saved_toast: "Электронная подпись сохранена ✓"
+        sign_saved_toast: "Электронная подпись сохранена ✓",
+        already_have_account: "Уже есть аккаунт?",
+        login_btn: "Войти в аккаунт",
+        login_title: "Вход в аккаунт",
+        login_subtitle: "Войдите в существующий профиль по PIN-коду или через Google",
+        login_pin_btn: "Войти по PIN-коду",
+        login_google_btn: "Войти через Google",
+        back_to_register_btn: "← Создать новый аккаунт (Регистрация)"
     },
     en: {
         bc_dashboard: 'Dashboard / <span class="text-slate-500 font-semibold">Overview</span>',
@@ -542,7 +556,14 @@ const I18N_DYNAMIC = {
         no_docs_prof: "No created documents yet.",
         view_all_docs: "View all documents →",
         edit_profile_btn: "✏️ Edit Profile",
-        sign_saved_toast: "Electronic signature saved ✓"
+        sign_saved_toast: "Electronic signature saved ✓",
+        already_have_account: "Already have an account?",
+        login_btn: "Sign in to account",
+        login_title: "Sign In",
+        login_subtitle: "Access your existing profile using PIN or Google",
+        login_pin_btn: "Sign in with PIN",
+        login_google_btn: "Sign in with Google",
+        back_to_register_btn: "← Create a new account (Register)"
     }
 };
 

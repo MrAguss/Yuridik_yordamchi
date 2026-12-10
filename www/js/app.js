@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("auth-screen").classList.remove("hidden");
         document.getElementById("main-app").classList.add("hidden");
         document.getElementById("auth-step-1").classList.add("hidden");
+        document.getElementById("auth-footer-login")?.classList.add("hidden");
         document.getElementById("auth-step-4").classList.remove("hidden");
         document.getElementById("auth-step-badge").textContent = "PIN";
         document.getElementById("pin-screen-title").textContent = t("pin_enter");
@@ -168,9 +169,46 @@ function enterMainApp() {
 
 function openProfileRegistration() {
     isUnlockMode = false;
-    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`).classList.toggle("hidden", s !== 1));
+    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.toggle("hidden", s !== 1));
+    document.getElementById("auth-step-login")?.classList.add("hidden");
+    document.getElementById("auth-footer-login")?.classList.remove("hidden");
     document.getElementById("auth-step-badge").textContent = "1 / 4";
     document.getElementById("auth-screen").classList.remove("hidden");
+}
+
+function openAccountLoginView() {
+    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.add("hidden"));
+    document.getElementById("auth-footer-login")?.classList.add("hidden");
+    document.getElementById("auth-step-login")?.classList.remove("hidden");
+    document.getElementById("auth-step-badge").textContent = "KIRISH";
+    document.getElementById("auth-screen").classList.remove("hidden");
+}
+
+function startPinUnlockFromLogin() {
+    const existing = StorageManager.getUser();
+    if (!existing || !existing.pin) {
+        showToast("Ushbu qurilmada saqlangan PIN hisob topilmadi. Avval ro‘yxatdan o‘ting yoki Google bilan kiring.", "warn");
+        return;
+    }
+    isUnlockMode = true;
+    clearPinDigits();
+    [1, 2, 3].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.add("hidden"));
+    document.getElementById("auth-step-login")?.classList.add("hidden");
+    document.getElementById("auth-footer-login")?.classList.add("hidden");
+    document.getElementById("auth-step-4")?.classList.remove("hidden");
+    document.getElementById("auth-step-badge").textContent = "PIN";
+    document.getElementById("pin-screen-title").textContent = t("pin_enter");
+}
+
+async function loginWithCloudAccount() {
+    if (window.FirebaseSync && typeof window.FirebaseSync.signInWithGoogle === "function") {
+        await window.FirebaseSync.signInWithGoogle();
+        if (window.FirebaseSync.getUser && window.FirebaseSync.getUser()) {
+            enterMainApp();
+        }
+    } else {
+        showToast("Bulutli kirish moduli yuklanmadi.", "error");
+    }
 }
 
 function updateDashboardMetrics() {
