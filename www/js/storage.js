@@ -35,6 +35,7 @@ const StorageManager = {
         userObj.updatedAt = new Date().toISOString();
         const encoded = this.encode(userObj);
         localStorage.setItem(this.KEYS.USER, encoded);
+        if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
     },
 
     getUser() {
@@ -53,6 +54,7 @@ const StorageManager = {
         docObj.status = "Tayyorlandi";
         docs.unshift(docObj);
         localStorage.setItem(this.KEYS.DOCS, this.encode(docs));
+        if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
         return docObj;
     },
 
@@ -84,12 +86,14 @@ const StorageManager = {
         if (idx !== -1) list[idx] = item;
         else list.unshift(item);
         localStorage.setItem(this.KEYS.CUSTOM_TEMPLATES, this.encode(list));
+        if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
         return item;
     },
 
     deleteCustomTemplate(id) {
         const list = this.getCustomTemplates().filter(x => x.id !== id);
         localStorage.setItem(this.KEYS.CUSTOM_TEMPLATES, this.encode(list));
+        if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
     },
 
     clearAll() {

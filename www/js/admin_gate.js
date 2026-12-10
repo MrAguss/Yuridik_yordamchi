@@ -446,6 +446,11 @@ Javobni ikki qismda ber:
                         <span id="adm-health-res" class="text-xs text-slate-400"></span>
                         <button type="button" id="adm-save-ai" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">💾 Sozlamalarni saqlash</button>
                     </div>
+                    <div class="pt-3 border-t border-slate-800 space-y-2">
+                        <div class="text-xs font-extrabold text-amber-300">🔥 Firebase Config (Auth + Firestore sinxronizatsiya)</div>
+                        <textarea id="adm-fb-config" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-mono text-slate-200">${localStorage.getItem("lexpro_firebase_config_v1") || ""}</textarea>
+                        <button type="button" id="adm-save-fb-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">🔥 Firebase ulash</button>
+                    </div>
                 </div>
             </div>
         `;
@@ -649,6 +654,22 @@ Javobni ikki qismda ber:
                 }
             } catch {
                 if (typeof showToast === "function") showToast("Serverga ulanib bo‘lmadi!", "error");
+            }
+        };
+
+        document.getElementById("adm-save-fb-btn").onclick = () => {
+            const raw = (document.getElementById("adm-fb-config").value || "").trim();
+            if (!raw) {
+                if (window.FirebaseSync) window.FirebaseSync.clearConfig();
+                if (typeof showToast === "function") showToast("Firebase sozlamasi o‘chirildi", "info");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (window.FirebaseSync) window.FirebaseSync.saveConfig(parsed);
+                if (typeof showToast === "function") showToast("Firebase ulandi ✓", "success");
+            } catch (err) {
+                if (typeof showToast === "function") showToast("Noto‘g‘ri JSON format: " + err.message, "error");
             }
         };
 
