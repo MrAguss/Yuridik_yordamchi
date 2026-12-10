@@ -21,6 +21,7 @@
     function saveSessions(sessions) {
         try {
             localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, MAX_SESSIONS)));
+            if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
         } catch {}
     }
 

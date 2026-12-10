@@ -483,6 +483,7 @@
     function saveStats(st) {
         try {
             localStorage.setItem(STATS_KEY, JSON.stringify(st));
+            if (window.FirebaseSync) window.FirebaseSync.scheduleSync();
         } catch {}
     }
 
