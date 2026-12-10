@@ -163,41 +163,73 @@ function updatePinDots() {
 
 function enterMainApp() {
     document.getElementById("auth-screen").classList.add("hidden");
+    document.getElementById("login-screen")?.classList.add("hidden");
     document.getElementById("main-app").classList.remove("hidden");
     renderProfile();
 }
 
 function openProfileRegistration() {
     isUnlockMode = false;
+    document.getElementById("main-app").classList.add("hidden");
+    document.getElementById("login-screen")?.classList.add("hidden");
     [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.toggle("hidden", s !== 1));
-    document.getElementById("auth-step-login")?.classList.add("hidden");
     document.getElementById("auth-footer-login")?.classList.remove("hidden");
     document.getElementById("auth-step-badge").textContent = "1 / 4";
     document.getElementById("auth-screen").classList.remove("hidden");
+    if (window.lucide) lucide.createIcons();
+}
+
+let loginPinBuffer = "";
+
+function updateLoginPinDots() {
+    const dots = document.getElementById("login-pin-dots")?.children;
+    if (!dots) return;
+    for (let i = 0; i < 4; i++) {
+        dots[i].className = i < loginPinBuffer.length
+            ? "w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-emerald-400"
+            : "w-3.5 h-3.5 rounded-full border-2 border-emerald-400";
+    }
+}
+
+function clearLoginPin() {
+    loginPinBuffer = "";
+    updateLoginPinDots();
+}
+
+function backspaceLoginPin() {
+    loginPinBuffer = loginPinBuffer.slice(0, -1);
+    updateLoginPinDots();
+}
+
+function pressLoginPinDigit(d) {
+    if (loginPinBuffer.length >= 4) return;
+    loginPinBuffer += d;
+    updateLoginPinDots();
+    if (loginPinBuffer.length === 4) {
+        setTimeout(() => {
+            const user = StorageManager.getUser();
+            if (!user || !user.pin) {
+                showToast("Ushbu qurilmada saqlangan PIN hisob topilmadi. Avval ro‘yxatdan o‘ting yoki Google bilan kiring.", "warn");
+                clearLoginPin();
+                return;
+            }
+            if (user.pin === loginPinBuffer) {
+                clearLoginPin();
+                showToast("Xush kelibsiz ✓", "success");
+                enterMainApp();
+            } else {
+                showToast("PIN-kod noto‘g‘ri!", "error");
+                clearLoginPin();
+            }
+        }, 180);
+    }
 }
 
 function openAccountLoginView() {
-    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.add("hidden"));
-    document.getElementById("auth-footer-login")?.classList.add("hidden");
-    document.getElementById("auth-step-login")?.classList.remove("hidden");
-    document.getElementById("auth-step-badge").textContent = "KIRISH";
-    document.getElementById("auth-screen").classList.remove("hidden");
-}
-
-function startPinUnlockFromLogin() {
-    const existing = StorageManager.getUser();
-    if (!existing || !existing.pin) {
-        showToast("Ushbu qurilmada saqlangan PIN hisob topilmadi. Avval ro‘yxatdan o‘ting yoki Google bilan kiring.", "warn");
-        return;
-    }
-    isUnlockMode = true;
-    clearPinDigits();
-    [1, 2, 3].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.add("hidden"));
-    document.getElementById("auth-step-login")?.classList.add("hidden");
-    document.getElementById("auth-footer-login")?.classList.add("hidden");
-    document.getElementById("auth-step-4")?.classList.remove("hidden");
-    document.getElementById("auth-step-badge").textContent = "PIN";
-    document.getElementById("pin-screen-title").textContent = t("pin_enter");
+    document.getElementById("main-app").classList.add("hidden");
+    document.getElementById("auth-screen").classList.add("hidden");
+    clearLoginPin();
+    document.getElementById("login-screen")?.classList.remove("hidden");
 }
 
 async function loginWithCloudAccount() {
