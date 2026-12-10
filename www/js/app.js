@@ -172,10 +172,14 @@ function openProfileRegistration() {
     isUnlockMode = false;
     document.getElementById("main-app").classList.add("hidden");
     document.getElementById("login-screen")?.classList.add("hidden");
-    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.toggle("hidden", s !== 1));
     document.getElementById("auth-footer-login")?.classList.remove("hidden");
-    document.getElementById("auth-step-badge").textContent = "1 / 4";
     document.getElementById("auth-screen").classList.remove("hidden");
+    if (typeof window.goAuthStep === "function") {
+        window.goAuthStep(1);
+    } else {
+        [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`)?.classList.toggle("hidden", s !== 1));
+        document.getElementById("auth-step-badge").textContent = "1 / 4";
+    }
     if (window.lucide) lucide.createIcons();
 }
 

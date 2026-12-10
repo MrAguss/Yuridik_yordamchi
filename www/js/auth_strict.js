@@ -59,6 +59,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+let currentAuthStep = 1;
+
+function updateAuthStepperUI(step) {
+    const fill = document.getElementById("auth-progress-fill");
+    if (fill) fill.style.width = `${Math.round((step / 4) * 100)}%`;
+    document.querySelectorAll(".auth-step-pill").forEach(pill => {
+        const s = Number(pill.dataset.step);
+        if (s < step) {
+            pill.className = "auth-step-pill flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold text-center transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        } else if (s === step) {
+            pill.className = "auth-step-pill flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-center transition-all bg-gradient-to-r from-indigo-500 to-emerald-500 text-white shadow-md shadow-emerald-500/20";
+        } else {
+            pill.className = "auth-step-pill flex-1 py-1.5 px-2 rounded-xl text-[11px] font-semibold text-center transition-all bg-slate-900/80 text-slate-500 border border-slate-800";
+        }
+    });
+}
+
 window.goAuthStep = function(step) {
     if (step === 2 && !document.getElementById("agree-terms").checked) {
         return showToast("Foydalanish shartlariga rozilik bildiring!", "error");
@@ -112,8 +129,23 @@ window.goAuthStep = function(step) {
         if (!sigData) return showToast("Doimiy elektron imzoingizni chizing yoki yuklang!", "warn");
         tempRegData.signature = sigData;
     }
-    [1, 2, 3, 4].forEach(s => document.getElementById(`auth-step-${s}`).classList.toggle("hidden", s !== step));
+
+    const animClass = step >= currentAuthStep ? "auth-step-enter-next" : "auth-step-enter-prev";
+    currentAuthStep = step;
+    [1, 2, 3, 4].forEach(s => {
+        const el = document.getElementById(`auth-step-${s}`);
+        if (!el) return;
+        el.classList.remove("auth-step-enter-next", "auth-step-enter-prev");
+        if (s === step) {
+            el.classList.remove("hidden");
+            void el.offsetWidth;
+            el.classList.add(animClass);
+        } else {
+            el.classList.add("hidden");
+        }
+    });
     document.getElementById("auth-step-badge").textContent = `${step} / 4`;
+    updateAuthStepperUI(step);
 };
 
 window.startFaceIDScan = async function() {
