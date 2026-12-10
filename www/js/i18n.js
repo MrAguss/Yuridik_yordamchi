@@ -474,7 +474,83 @@ const I18N = {
     }
 };
 
+const I18N_DYNAMIC = {
+    uz: {
+        bc_dashboard: 'Bosh sahifa / <span class="text-slate-500 font-semibold">Ko‘rsatkichlar</span>',
+        bc_ai: 'AI Yurist / <span class="text-slate-500 font-semibold">Maslahat & Tahlil</span>',
+        bc_docs: 'Hujjatlar / <span class="text-slate-500 font-semibold">A4 Ariza Konstruktori</span>',
+        bc_laws: 'Qonunlar / <span class="text-slate-500 font-semibold">Konstitutsiya & Kodekslar</span>',
+        bc_games: 'Testlar & O‘yinlar / <span class="text-slate-500 font-semibold">Huquqiy Akademiya</span>',
+        bc_profile: 'Profil / <span class="text-slate-500 font-semibold">Shaxsiy kabinet</span>',
+        docs_count_fmt: "ta hujjat",
+        chats_count_fmt: "ta chat",
+        claims_count_fmt: "ta ariza",
+        consults_count_fmt: "ta maslahat",
+        activities_fmt: "ta faollik",
+        your_level_lbl: "Sizning darajangiz:",
+        next_level_lbl: "Keyingi:",
+        max_rank_lbl: "Maksimal unvon!",
+        default_user_lbl: "Foydalanuvchi",
+        guest_user_lbl: "Mehmon foydalanuvchi",
+        no_docs_dash: "Hali hujjat yaratilmagan. «20+ A4 Arizalar» bo‘limidan birinchi arizangizni yarating.",
+        no_docs_prof: "Hozircha yaratilgan hujjatlar yo‘q.",
+        view_all_docs: "Barcha hujjatlarni ko‘rish →",
+        edit_profile_btn: "✏️ Ma’lumotlarni tahrirlash",
+        sign_saved_toast: "Elektron imzo saqlandi ✓"
+    },
+    ru: {
+        bc_dashboard: 'Главная / <span class="text-slate-500 font-semibold">Показатели</span>',
+        bc_ai: 'ИИ Юрист / <span class="text-slate-500 font-semibold">Консультация и Анализ</span>',
+        bc_docs: 'Документы / <span class="text-slate-500 font-semibold">Конструктор А4</span>',
+        bc_laws: 'Законы / <span class="text-slate-500 font-semibold">Конституция и Кодексы</span>',
+        bc_games: 'Тесты и Игры / <span class="text-slate-500 font-semibold">Правовая Академия</span>',
+        bc_profile: 'Профиль / <span class="text-slate-500 font-semibold">Личный кабинет</span>',
+        docs_count_fmt: "документов",
+        chats_count_fmt: "чатов",
+        claims_count_fmt: "заявлений",
+        consults_count_fmt: "консультаций",
+        activities_fmt: "активностей",
+        your_level_lbl: "Ваш уровень:",
+        next_level_lbl: "Следующий:",
+        max_rank_lbl: "Максимальный ранг!",
+        default_user_lbl: "Пользователь",
+        guest_user_lbl: "Гостевой профиль",
+        no_docs_dash: "Документы ещё не созданы. Создайте первое заявление в разделе «20+ Шаблонов А4».",
+        no_docs_prof: "Созданных документов пока нет.",
+        view_all_docs: "Посмотреть все документы →",
+        edit_profile_btn: "✏️ Редактировать данные",
+        sign_saved_toast: "Электронная подпись сохранена ✓"
+    },
+    en: {
+        bc_dashboard: 'Dashboard / <span class="text-slate-500 font-semibold">Overview</span>',
+        bc_ai: 'AI Lawyer / <span class="text-slate-500 font-semibold">Consultation & Analysis</span>',
+        bc_docs: 'Documents / <span class="text-slate-500 font-semibold">A4 Claim Builder</span>',
+        bc_laws: 'Laws / <span class="text-slate-500 font-semibold">Constitution & Codes</span>',
+        bc_games: 'Quizzes & Games / <span class="text-slate-500 font-semibold">Legal Academy</span>',
+        bc_profile: 'Profile / <span class="text-slate-500 font-semibold">Personal Account</span>',
+        docs_count_fmt: "documents",
+        chats_count_fmt: "chats",
+        claims_count_fmt: "claims",
+        consults_count_fmt: "consultations",
+        activities_fmt: "activities",
+        your_level_lbl: "Your rank:",
+        next_level_lbl: "Next:",
+        max_rank_lbl: "Max rank!",
+        default_user_lbl: "User",
+        guest_user_lbl: "Guest User",
+        no_docs_dash: "No documents created yet. Create your first claim in the A4 Document Builder.",
+        no_docs_prof: "No created documents yet.",
+        view_all_docs: "View all documents →",
+        edit_profile_btn: "✏️ Edit Profile",
+        sign_saved_toast: "Electronic signature saved ✓"
+    }
+};
+
 function t(key) {
     const lang = localStorage.getItem("lexpro_lang") || "uz";
-    return (I18N[lang] && I18N[lang][key]) || I18N["uz"][key] || key;
+    if (I18N[lang] && I18N[lang][key] !== undefined) return I18N[lang][key];
+    if (I18N_DYNAMIC[lang] && I18N_DYNAMIC[lang][key] !== undefined) return I18N_DYNAMIC[lang][key];
+    if (I18N["uz"][key] !== undefined) return I18N["uz"][key];
+    if (I18N_DYNAMIC["uz"][key] !== undefined) return I18N_DYNAMIC["uz"][key];
+    return key;
 }

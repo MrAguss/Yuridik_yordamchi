@@ -66,6 +66,20 @@ def get_gemini_keys() -> list:
     return valid
 
 
+def get_gemini_models() -> list:
+    candidates = [
+        os.getenv("GEMINI_MODEL", "").strip(),
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite",
+    ]
+    out = []
+    for m in candidates:
+        if m and m not in out:
+            out.append(m)
+    return out
+
+
 def search_knowledge_base(question: str, top_k: int = 5) -> list:
     """Savolga mos Konstitutsiya, darslik va Admin resurslaridan kontekst topadi."""
     q_norm = _norm(question)
@@ -193,22 +207,24 @@ BAZA KONTEKSTI:
         user_content += f"\n\n[YUKLANGAN HUJJAT MATNI]:\n{doc_text}"
 
     last_error = ""
+    models_to_try = get_gemini_models()
     for idx, api_key in enumerate(get_gemini_keys(), start=1):
-        try:
-            client = genai.Client(api_key=api_key)
-            resp = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=user_content,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_prompt,
-                    temperature=0.2
+        client = genai.Client(api_key=api_key)
+        for model_name in models_to_try:
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=user_content,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=0.2
+                    )
                 )
-            )
-            if resp and resp.text:
-                return {"success": True, "answer": resp.text, "sources": sources}
-        except Exception as e:
-            last_error = str(e)
-            print(f"[AI Warning] {idx}-API kalitda xatolik: {e}")
+                if resp and resp.text:
+                    return {"success": True, "answer": resp.text, "sources": sources}
+            except Exception as e:
+                last_error = str(e)
+                print(f"[AI Warning] {idx}-API kalit ({model_name}) xatolik: {e}")
 
     bullets = "\n\n".join(
         f"**{i}. {m['title']}**\n{m['content']}"

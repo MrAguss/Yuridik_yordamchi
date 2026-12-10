@@ -1,5 +1,8 @@
 import os
 import sys
+import json
+import hmac
+import hashlib
 from pathlib import Path
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -142,11 +145,29 @@ def api_quiz():
     return jsonify(result), 200
 
 
+DEFAULT_ADMIN_HASH = "c849f3de71f860e8d53606a921750d939a6a5495c68ef6fc01f4edd6fa40fac7"
+
+
+def _is_admin_authorized() -> bool:
+    token = (request.headers.get("X-Admin-Token") or "").strip()
+    if not token:
+        return False
+    env_secret = (os.getenv("ADMIN_SECRET") or "").strip()
+    if env_secret:
+        env_hash = hashlib.sha256(env_secret.encode("utf-8")).hexdigest()
+        return hmac.compare_digest(token, env_secret) or hmac.compare_digest(token, env_hash)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    return hmac.compare_digest(token_hash, DEFAULT_ADMIN_HASH) or hmac.compare_digest(token, DEFAULT_ADMIN_HASH)
+
+
 @app.route("/api/admin/resources", methods=["GET", "POST"])
 def api_admin_resources():
     if request.method == "GET":
         active_only = request.args.get("active_only") == "1"
         return jsonify({"success": True, "resources": list_resources(active_only=active_only)}), 200
+
+    if not _is_admin_authorized():
+        return jsonify({"success": False, "message": "Ruxsat yo'q (Admin token noto'g'ri)."}), 401
 
     if request.content_type and "multipart/form-data" in request.content_type:
         title = (request.form.get("title") or "").strip()
@@ -198,6 +219,8 @@ def api_admin_resources():
 
 @app.route("/api/admin/resources/<res_id>", methods=["PUT", "DELETE"])
 def api_admin_resource_item(res_id):
+    if not _is_admin_authorized():
+        return jsonify({"success": False, "message": "Ruxsat yo'q (Admin token noto'g'ri)."}), 401
     if request.method == "DELETE":
         ok = delete_resource(res_id)
         if not ok:
@@ -280,4 +303,5 @@ def api_admin_ai_config():
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    debug_mode = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug_mode)

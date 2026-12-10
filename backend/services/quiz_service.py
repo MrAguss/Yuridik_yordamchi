@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from google import genai
 from google.genai import types
-from services.ai_service import get_gemini_keys
+from services.ai_service import get_gemini_keys, get_gemini_models
 from services.resource_store import list_resources
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -226,22 +226,24 @@ QAT'IY FORMAT (faqat toza JSON massiv qaytar):
 ]
 """
 
+    models_to_try = get_gemini_models()
     for idx, api_key in enumerate(get_gemini_keys(), start=1):
-        try:
-            client = genai.Client(api_key=api_key)
-            resp = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.3,
-                    response_mime_type="application/json"
+        client = genai.Client(api_key=api_key)
+        for model_name in models_to_try:
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.3,
+                        response_mime_type="application/json"
+                    )
                 )
-            )
-            valid = _parse_quiz_json(resp.text)
-            if valid:
-                return {"success": True, "questions": valid[:count]}
-        except Exception as e:
-            print(f"[Quiz Warning] {idx}-API kalitda xatolik: {e}")
+                valid = _parse_quiz_json(resp.text)
+                if valid:
+                    return {"success": True, "questions": valid[:count]}
+            except Exception as e:
+                print(f"[Quiz Warning] {idx}-API kalit ({model_name}) xatolik: {e}")
 
     pool = list(FALLBACK_QUESTIONS)
     random.shuffle(pool)
