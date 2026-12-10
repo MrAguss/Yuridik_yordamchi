@@ -104,17 +104,33 @@ function selectAppLang(lang) {
 
 function changeRuntimeLang(lang) {
     selectAppLang(lang);
-    showToast("Til o‘zgartirildi ✓", "success");
+    if (typeof updateDashboardMetrics === "function") updateDashboardMetrics();
+    if (typeof renderProfile === "function") renderProfile();
+    showToast(t("lang_changed_toast"), "success");
 }
 
 function applyTranslations() {
+    const lang = localStorage.getItem("lexpro_lang") || "uz";
     document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.dataset.i18n);
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
         el.placeholder = t(el.dataset.i18nPlaceholder);
     });
+    document.querySelectorAll(".runtime-lang-btn").forEach(b => {
+        const active = b.dataset.lang === lang;
+        b.className = `runtime-lang-btn px-2.5 py-1 rounded-lg border font-bold text-xs transition ${active ? "bg-brand-primary text-white border-brand-primary shadow-sm" : "bg-stone-100 hover:bg-stone-200 border-stone-200 text-slate-700"}`;
+    });
+    const lbl = document.getElementById("theme-label");
+    if (lbl) {
+        const isEmerald = document.body.classList.contains("theme-emerald");
+        lbl.textContent = t(isEmerald ? "theme_emerald" : "theme_navy");
+    }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    applyTranslations();
+});
 
 function calcAge(dobStr) {
     const parts = String(dobStr || "").split("-").map(Number);
