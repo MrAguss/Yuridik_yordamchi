@@ -41,8 +41,13 @@ def serve_static(path):
     if path.startswith("api/"):
         return jsonify({"success": False, "error": "Endpoint topilmadi"}), 404
     if WWW_DIR.is_dir():
+        www_root = WWW_DIR.resolve()
         target = (WWW_DIR / path).resolve()
-        if str(target).startswith(str(WWW_DIR.resolve())) and target.is_file():
+        try:
+            is_inside = target.is_relative_to(www_root)
+        except AttributeError:
+            is_inside = os.path.commonpath([str(www_root), str(target)]) == str(www_root)
+        if is_inside and target.is_file():
             return send_from_directory(WWW_DIR, path)
     return jsonify({"success": False, "error": "Fayl topilmadi"}), 404
 
@@ -69,7 +74,8 @@ def api_ask():
         raw_hist = request.form.get("history") or ""
         if raw_hist:
             try:
-                history = json.loads(raw_hist)
+                parsed_hist = json.loads(raw_hist)
+                history = parsed_hist if isinstance(parsed_hist, list) else []
             except Exception:
                 history = []
         uploaded_file = request.files.get("file")
@@ -87,11 +93,22 @@ def api_ask():
                     "sources": []
                 }), 400
     else:
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            return jsonify({"success": False, "answer": "Invalid JSON body", "sources": []}), 400
+        for field in ("question", "lang", "system_prompt"):
+            val = data.get(field)
+            if val is not None and not isinstance(val, str):
+                return jsonify({"success": False, "answer": f"Field '{field}' must be a string", "sources": []}), 400
+        raw_history = data.get("history")
+        if raw_history is not None and not isinstance(raw_history, list):
+            return jsonify({"success": False, "answer": "Field 'history' must be a list", "sources": []}), 400
         question = (data.get("question") or "").strip()
         lang = (data.get("lang") or "uz").strip().lower()
         system_prompt = (data.get("system_prompt") or "").strip()
-        history = data.get("history") or []
+        history = raw_history or []
 
     if not question and not doc_text:
         return jsonify({
@@ -111,18 +128,66 @@ def api_ask():
 def api_speak():
     """
     2-AI Tabiiy ovoz: POST /api/speak
-    Qabul qiladi: {"text": "...", "voice": "female"}
-    Qaytaradi: {"success": true, "audio_base64": "...", "mime_type": "audio/wav"}
+    Qabul qiladi: {"text": "...", "voice": "female" | "male", "lang": "uz" | "ru" | "en"}
+    Qaytaradi: {"success": true, "audio_base64": "...", "mime_type": "audio/mpeg" | "audio/wav", "engine": "..."}
     """
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
-    voice = (data.get("voice") or "female").strip().lower()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "Invalid JSON body",
+        }), 400
 
+    raw_text = data.get("text")
+    if raw_text is None:
+        raw_text = ""
+    if not isinstance(raw_text, str):
+        return jsonify({
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "Field 'text' must be a string",
+        }), 400
+    text = raw_text.strip()
     if not text:
-        return jsonify({"success": False, "audio_base64": "", "mime_type": "audio/wav"}), 400
+        return jsonify({
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "Matn bo'sh bo'lishi mumkin emas",
+        }), 400
 
-    result = generate_speech_ai(text=text, voice=voice)
+    raw_voice = data.get("voice")
+    if raw_voice is None:
+        voice = "female"
+    elif isinstance(raw_voice, str):
+        voice = raw_voice.strip().lower() or "female"
+    else:
+        return jsonify({
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "Field 'voice' must be a string",
+        }), 400
+
+    raw_lang = data.get("lang")
+    if raw_lang is None:
+        lang = "uz"
+    elif isinstance(raw_lang, str):
+        lang = raw_lang.strip().lower() or "uz"
+    else:
+        return jsonify({
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "Field 'lang' must be a string",
+        }), 400
+
+    result = generate_speech_ai(text=text, voice=voice, lang=lang)
     return jsonify(result), 200
+
 
 
 @app.route("/api/quiz", methods=["POST"])
@@ -132,13 +197,30 @@ def api_quiz():
     Qabul qiladi: {"book_id": "constitution", "chapter": "1-bob", "count": 5}
     Qaytaradi: {"success": true, "questions": [...]}
     """
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "message": "Invalid JSON body", "questions": []}), 400
+    for field in ("book_id", "chapter", "chapter_id", "lang"):
+        val = data.get(field)
+        if val is not None and not isinstance(val, str):
+            return jsonify({"success": False, "message": f"Field '{field}' must be a string", "questions": []}), 400
+
     book_id = (data.get("book_id") or "constitution").strip()
     chapter = (data.get("chapter") or data.get("chapter_id") or "1-bob").strip()
-    try:
-        count = int(data.get("count", 5))
-    except (TypeError, ValueError):
+    raw_count = data.get("count", 5)
+    if raw_count is None:
         count = 5
+    elif isinstance(raw_count, bool):
+        return jsonify({"success": False, "message": "Field 'count' must be an integer", "questions": []}), 400
+    else:
+        try:
+            count = int(raw_count)
+        except OverflowError:
+            return jsonify({"success": False, "message": "Field 'count' is out of range", "questions": []}), 400
+        except (TypeError, ValueError):
+            count = 5
     lang = (data.get("lang") or "uz").strip().lower()
 
     result = generate_quiz(book_id=book_id, chapter=chapter, count=count, lang=lang)
@@ -160,6 +242,16 @@ def _is_admin_authorized() -> bool:
     return hmac.compare_digest(token_hash, DEFAULT_ADMIN_HASH) or hmac.compare_digest(token, DEFAULT_ADMIN_HASH)
 
 
+def _parse_active_flag(raw_val, default: bool = True) -> bool:
+    if raw_val is None:
+        return default
+    if isinstance(raw_val, bool):
+        return raw_val
+    if isinstance(raw_val, str):
+        return raw_val.strip().lower() not in {"false", "0", "no", "off", ""}
+    return bool(raw_val)
+
+
 @app.route("/api/admin/resources", methods=["GET", "POST"])
 def api_admin_resources():
     if request.method == "GET":
@@ -175,7 +267,7 @@ def api_admin_resources():
         summary = (request.form.get("summary") or "").strip()
         content = (request.form.get("content") or "").strip()
         keywords = (request.form.get("keywords") or "").strip()
-        active = (request.form.get("active") or "true").lower() != "false"
+        active = _parse_active_flag(request.form.get("active"), default=True)
         file_name = "Admin Baza"
         uploaded_file = request.files.get("file")
         if uploaded_file and uploaded_file.filename:
@@ -189,13 +281,21 @@ def api_admin_resources():
             except Exception as err:
                 return jsonify({"success": False, "message": f"Faylni o'qishda xatolik: {err}"}), 400
     else:
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            return jsonify({"success": False, "message": "Invalid JSON body"}), 400
+        for field in ("title", "category", "summary", "content", "fileName", "source_url"):
+            val = data.get(field)
+            if val is not None and not isinstance(val, str):
+                return jsonify({"success": False, "message": f"Field '{field}' must be a string"}), 400
         title = (data.get("title") or "").strip()
         category = (data.get("category") or "Konstitutsiya").strip()
         summary = (data.get("summary") or "").strip()
         content = (data.get("content") or "").strip()
-        keywords = data.get("keywords") or []
-        active = bool(data.get("active", True))
+        keywords = data.get("keywords")
+        active = _parse_active_flag(data.get("active"), default=True)
         file_name = (data.get("fileName") or "Admin Baza").strip()
 
     if not title:
@@ -236,7 +336,7 @@ def api_admin_resource_item(res_id):
             "keywords": request.form.get("keywords"),
         }
         if "active" in request.form:
-            payload["active"] = request.form.get("active", "true").lower() != "false"
+            payload["active"] = _parse_active_flag(request.form.get("active"), default=True)
         uploaded_file = request.files.get("file")
         if uploaded_file and uploaded_file.filename:
             payload["fileName"] = uploaded_file.filename
@@ -248,7 +348,15 @@ def api_admin_resource_item(res_id):
             except Exception as err:
                 return jsonify({"success": False, "message": f"Faylni o'qishda xatolik: {err}"}), 400
     else:
-        payload = request.get_json(silent=True) or {}
+        payload = request.get_json(silent=True)
+        if payload is None:
+            payload = {}
+        if not isinstance(payload, dict):
+            return jsonify({"success": False, "message": "Invalid JSON body"}), 400
+        for field in ("title", "category", "summary", "content", "fileName", "source_url"):
+            val = payload.get(field)
+            if val is not None and not isinstance(val, str):
+                return jsonify({"success": False, "message": f"Field '{field}' must be a string"}), 400
 
     updated = update_resource(res_id, payload)
     if not updated:
@@ -286,10 +394,19 @@ def api_admin_ai_config():
             "keysCount": len(keys),
         }), 200
 
-    data = request.get_json(silent=True) or {}
-    new_key = (data.get("apiKey") or "").strip()
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "message": "Invalid JSON body"}), 400
+    raw_key = data.get("apiKey")
+    if raw_key is not None and not isinstance(raw_key, str):
+        return jsonify({"success": False, "message": "Field 'apiKey' must be a string"}), 400
+    new_key = (raw_key or "").strip()
     if not new_key:
         return jsonify({"success": False, "message": "API kalit bo'sh bo'lishi mumkin emas."}), 400
+    if "\r" in new_key or "\n" in new_key:
+        return jsonify({"success": False, "message": "API kalitda yangi qator belgilari bo'lishi mumkin emas."}), 400
 
     os.environ["GEMINI_API_KEY"] = new_key
     lines = []

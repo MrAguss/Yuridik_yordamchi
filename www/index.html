@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yuridik Yordamchi — Raqamli Huquqiy Platforma</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -85,7 +85,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="auth-step-badge" class="text-xs px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-semibold">1 / 4</span>
-                                <button type="button" onclick="enterMainApp()" title="Ilovaga qaytish" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+                                <button type="button" onclick="enterMainApp()" title="Ilovaga qaytish" aria-label="Yopish" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
                             </div>
                         </div>
 
@@ -201,7 +201,7 @@
                                 <button type="button" onclick="pressPinDigit('9')" class="ripple-btn py-3.5 rounded-2xl bg-slate-800/90 text-lg font-extrabold text-white">9</button>
                                 <button type="button" onclick="clearPinDigits()" class="ripple-btn py-3.5 rounded-2xl bg-rose-500/20 text-sm font-bold text-rose-300">C</button>
                                 <button type="button" onclick="pressPinDigit('0')" class="ripple-btn py-3.5 rounded-2xl bg-slate-800/90 text-lg font-extrabold text-white">0</button>
-                                <button type="button" onclick="backspacePin()" class="ripple-btn py-3.5 rounded-2xl bg-slate-800/90 text-sm font-bold text-slate-300">⌫</button>
+                                <button type="button" onclick="backspacePin()" aria-label="Oxirgi raqamni o'chirish" class="ripple-btn py-3.5 rounded-2xl bg-slate-800/90 text-sm font-bold text-slate-300">⌫</button>
                             </div>
                         </div>
                     </div>
@@ -255,7 +255,7 @@
                         <button type="button" onclick="pressLoginPinDigit('9')" class="ripple-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-base font-extrabold text-white">9</button>
                         <button type="button" onclick="clearLoginPin()" class="ripple-btn py-2.5 rounded-xl bg-rose-500/20 text-xs font-bold text-rose-300">C</button>
                         <button type="button" onclick="pressLoginPinDigit('0')" class="ripple-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-base font-extrabold text-white">0</button>
-                        <button type="button" onclick="backspaceLoginPin()" class="ripple-btn py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">⌫</button>
+                        <button type="button" onclick="backspaceLoginPin()" aria-label="Oxirgi raqamni o'chirish" class="ripple-btn py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">⌫</button>
                     </div>
                 </div>
 
@@ -366,6 +366,9 @@
 
                     <!-- Right Actions -->
                     <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleMobileSearch()" id="mobile-search-toggle" aria-label="Qidirish" title="Qidirish" class="md:hidden ripple-btn w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 flex items-center justify-center text-slate-700">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </button>
                         <button type="button" onclick="switchTab('docs')" class="hidden lg:flex ripple-btn px-3.5 py-2 rounded-xl bg-brand-primary text-white font-bold text-xs items-center gap-1.5 shadow-sm">
                             <span>＋</span>
                             <span data-i18n="new_doc_btn">Yangi hujjat</span>
@@ -374,11 +377,21 @@
                             <span id="theme-dot" class="w-2.5 h-2.5 rounded-full bg-brand-primary"></span>
                             <span id="theme-label" class="hidden sm:inline" data-i18n="theme_navy">To‘q ko‘k</span>
                         </button>
-                        <button type="button" onclick="toggleDarkMode()" id="dark-mode-btn" title="Tungi / Kunduzgi rejim" class="ripple-btn w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 flex items-center justify-center text-sm">🌙</button>
+                        <button type="button" onclick="toggleDarkMode()" id="dark-mode-btn" title="Tungi / Kunduzgi rejim" aria-label="Tungi yoki kunduzgi rejimni almashtirish" class="ripple-btn w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 flex items-center justify-center text-sm">🌙</button>
                         <button type="button" onclick="openSOSModal()" class="md:hidden ripple-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1 shadow-sm">
                             <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
                             <span>SOS</span>
                         </button>
+                    </div>
+                </div>
+                <!-- Mobile Global Search Bar -->
+                <div id="mobile-search-bar" class="hidden md:hidden px-4 pb-3 pt-1 border-t border-stone-200/70">
+                    <div class="relative flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="mobile-global-search-input" onkeydown="if(event.key==='Enter') handleGlobalSearch()" type="text" data-i18n-placeholder="global_search_placeholder" placeholder="Konstitutsiya, qonunlar, shablonlarni qidirish..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-100 border border-stone-200 text-xs outline-none focus:border-brand-secondary" />
+                        </div>
+                        <button type="button" onclick="handleGlobalSearch()" aria-label="Qidirishni boshlash" class="px-3 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shrink-0">Qidirish</button>
                     </div>
                 </div>
             </header>
@@ -525,7 +538,7 @@
                 <div id="chat-sidebar-panel" class="hidden md:flex flex-col glass-card rounded-3xl p-3 border border-stone-200/90 space-y-2 max-h-[65vh] overflow-y-auto">
                     <div class="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-stone-200/70">
                         <span class="text-xs font-bold text-slate-500" data-i18n="history_all_label">Barchasi</span>
-                        <button type="button" onclick="window.ChatHistory && ChatHistory.toggleSearch()" title="Qidirish" class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded-lg">
+                        <button type="button" onclick="window.ChatHistory && ChatHistory.toggleSearch()" title="Qidirish" aria-label="Chatlarni qidirish" class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded-lg">
                             <i data-lucide="filter" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -549,7 +562,7 @@
                 </div>
                 <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
                     <input id="chat-input" type="text" data-i18n-placeholder="ai_placeholder" placeholder="Huquqiy muammoingizni yozing..." class="flex-1 px-4 py-3.5 rounded-2xl glass-card text-sm outline-none focus:border-brand-secondary" />
-                    <button type="submit" class="ripple-btn px-5 py-3.5 rounded-2xl bg-brand-primary text-white font-extrabold text-sm">➤</button>
+                    <button type="submit" aria-label="Savolni yuborish" class="ripple-btn px-5 py-3.5 rounded-2xl bg-brand-primary text-white font-extrabold text-sm">➤</button>
                 </form>
             </div>
         </main>
@@ -730,13 +743,14 @@
 
         </div><!-- /RIGHT CONTENT AREA -->
 
-        <!-- ANDROID BOTTOM NAVIGATION (5-TAB) -->
-        <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-5 py-2 px-1">
-            <button onclick="switchTab('dashboard')" class="nav-item flex flex-col items-center gap-1 py-1 text-brand-primary font-bold text-[11px]" data-tab="dashboard"><i data-lucide="layout-grid" class="w-4 h-4"></i><span data-i18n="nav_dashboard">Asosiy</span></button>
-            <button onclick="switchTab('ai')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="ai"><i data-lucide="sparkles" class="w-4 h-4"></i><span data-i18n="nav_ai_short">AI Yurist</span></button>
-            <button onclick="switchTab('docs')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="docs"><i data-lucide="file-text" class="w-4 h-4"></i><span data-i18n="nav_docs_short">Hujjatlar</span></button>
-            <button onclick="switchTab('games')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="games"><i data-lucide="trophy" class="w-4 h-4"></i><span data-i18n="nav_games_short">Testlar</span></button>
-            <button onclick="switchTab('profile')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[11px]" data-tab="profile"><i data-lucide="user" class="w-4 h-4"></i><span data-i18n="nav_profile_short">Profil</span></button>
+        <!-- ANDROID BOTTOM NAVIGATION (6-TAB) -->
+        <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-6 py-2 px-1">
+            <button onclick="switchTab('dashboard')" class="nav-item flex flex-col items-center gap-1 py-1 text-brand-primary font-bold text-[10px] min-w-0" data-tab="dashboard"><i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_dashboard">Asosiy</span></button>
+            <button onclick="switchTab('ai')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px] min-w-0" data-tab="ai"><i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_ai_short">AI Yurist</span></button>
+            <button onclick="switchTab('docs')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px] min-w-0" data-tab="docs"><i data-lucide="file-text" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_docs_short">Hujjatlar</span></button>
+            <button onclick="switchTab('laws')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px] min-w-0" data-tab="laws"><i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_laws">Qonunlar</span></button>
+            <button onclick="switchTab('games')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px] min-w-0" data-tab="games"><i data-lucide="trophy" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_games_short">Testlar</span></button>
+            <button onclick="switchTab('profile')" class="nav-item flex flex-col items-center gap-1 py-1 text-slate-500 font-bold text-[10px] min-w-0" data-tab="profile"><i data-lucide="user" class="w-4 h-4 shrink-0"></i><span class="truncate max-w-full px-0.5" data-i18n="nav_profile_short">Profil</span></button>
         </nav>
     </div>
 
@@ -749,9 +763,9 @@
             <span id="audio-status-label" class="text-xs font-bold text-brand-secondary">O‘qilmoqda...</span>
         </div>
         <div class="flex items-center gap-1.5">
-            <button onclick="toggleAudioPause()" id="audio-pause-btn" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-xs font-bold">⏸️</button>
-            <button onclick="stopAudioPlayer()" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">⏹️</button>
-            <button onclick="changeAudioSpeed()" id="audio-speed-btn" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">1x</button>
+            <button onclick="toggleAudioPause()" id="audio-pause-btn" aria-label="Pauza yoki davom ettirish" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-xs font-bold">⏸️</button>
+            <button onclick="stopAudioPlayer()" aria-label="Ovozni to'xtatish" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">⏹️</button>
+            <button onclick="changeAudioSpeed()" id="audio-speed-btn" aria-label="O'qish tezligini o'zgartirish" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">1x</button>
         </div>
     </div>
 
@@ -760,7 +774,7 @@
         <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
                 <h4 class="font-bold text-sm">✍️ Hujjatga imzo qo‘yish</h4>
-                <button onclick="closeDocSignModal()" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 font-bold">✕</button>
+                <button onclick="closeDocSignModal()" aria-label="Yopish" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 font-bold">✕</button>
             </div>
             <p class="text-xs text-slate-500">Oq oynaga barmog‘ingiz bilan imzo chizing yoki galereyadan imzo rasmini tanlang:</p>
             <canvas id="doc-sign-canvas" width="360" height="130" class="w-full h-32 bg-white border border-stone-300 rounded-2xl cursor-crosshair touch-none"></canvas>
@@ -777,7 +791,7 @@
         <div class="glass-card w-full max-w-xl rounded-3xl p-5 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-stone-200 pb-3">
                 <h4 id="custom-tpl-modal-title" class="font-extrabold text-base text-brand-primary">➕ Yangi hujjat shabloni yaratish</h4>
-                <button type="button" onclick="closeCustomTemplateModal()" class="px-3 py-1 rounded-xl bg-stone-100 text-xs font-bold">✕</button>
+                <button type="button" onclick="closeCustomTemplateModal()" aria-label="Yopish" class="px-3 py-1 rounded-xl bg-stone-100 text-xs font-bold">✕</button>
             </div>
 
             <div class="rounded-2xl bg-stone-50 border border-sky-200 p-3.5 space-y-2 text-xs">
@@ -848,7 +862,7 @@
         <div class="glass-card w-full max-w-lg rounded-3xl p-5 border border-rose-300 space-y-3 my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-base text-rose-600">🚨 SOS — Favqulodda Huquqiy Qalqon</h3>
-                <button onclick="closeSOSModal()" class="px-3 py-1 rounded-xl bg-stone-100 text-xs font-bold">✕</button>
+                <button onclick="closeSOSModal()" aria-label="Yopish" class="px-3 py-1 rounded-xl bg-stone-100 text-xs font-bold">✕</button>
             </div>
             <div id="sos-cases-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
             <div class="grid grid-cols-2 gap-2 pt-2">

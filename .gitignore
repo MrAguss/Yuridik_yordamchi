@@ -4,3 +4,7 @@ node_modules/
 backend/.env
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
+.agents/
+backend/data/*.lock

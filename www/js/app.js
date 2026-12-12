@@ -61,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderLawsList();
     renderSOSCases();
     renderProfile();
+    setTimeout(updateDashboardMetrics, 150);
 });
 
 function showToast(msg, type = "info") {
@@ -71,7 +72,7 @@ function showToast(msg, type = "info") {
         warn: "bg-amber-500 text-slate-950 border-amber-300",
         info: "bg-slate-800 text-white border-slate-600"
     };
-    box.innerHTML = `<div class="toast-enter px-4 py-3 rounded-2xl border shadow-2xl text-xs font-extrabold text-center ${colors[type] || colors.info}">${msg}</div>`;
+    box.innerHTML = `<div class="toast-enter px-4 py-3 rounded-2xl border shadow-2xl text-xs font-extrabold text-center ${colors[type] || colors.info}">${escapeHtml(String(msg ?? ""))}</div>`;
     box.classList.remove("hidden");
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
@@ -314,14 +315,55 @@ function updateDashboardMetrics() {
     } catch {}
 }
 
-function handleGlobalSearch() {
-    const q = (document.getElementById("global-search-input")?.value || "").trim();
+function toggleMobileSearch() {
+    const bar = document.getElementById("mobile-search-bar");
+    if (!bar) return;
+    const isHidden = bar.classList.toggle("hidden");
+    if (!isHidden) {
+        setTimeout(() => document.getElementById("mobile-global-search-input")?.focus(), 40);
+    }
+}
+
+function handleGlobalSearch(sourceQuery) {
+    const desktopInp = document.getElementById("global-search-input");
+    const mobileInp = document.getElementById("mobile-global-search-input");
+    const desktopVal = (desktopInp?.value || "").trim();
+    const mobileVal = (mobileInp?.value || "").trim();
+    const isVisible = (el) => {
+        if (!el) return false;
+        if (el.offsetParent === null) return false;
+        if (el.offsetParent !== undefined) return true;
+        if (typeof el.getClientRects === "function") return el.getClientRects().length > 0;
+        return false;
+    };
+    const desktopVisible = isVisible(desktopInp);
+    const mobileVisible = isVisible(mobileInp);
+    const activeEl = document.activeElement;
+
+    let q = typeof sourceQuery === "string" ? sourceQuery.trim() : "";
+    if (!q) {
+        if (activeEl === mobileInp && mobileVal) {
+            q = mobileVal;
+        } else if (activeEl === desktopInp && desktopVal) {
+            q = desktopVal;
+        } else if (mobileVisible && !desktopVisible) {
+            q = mobileVal || desktopVal;
+        } else if (desktopVisible && !mobileVisible) {
+            q = desktopVal || mobileVal;
+        } else {
+            q = desktopVal || mobileVal;
+        }
+    }
     if (!q) return;
     switchTab("laws");
     const lawInp = document.getElementById("law-search-input");
     if (lawInp) {
         lawInp.value = q;
         renderLawsList();
+    }
+    const mobileBar = document.getElementById("mobile-search-bar");
+    if (mobileBar && !mobileBar.classList.contains("hidden")) {
+        mobileBar.classList.add("hidden");
     }
 }
 
@@ -353,10 +395,6 @@ function switchTab(tabName) {
     if (window.lucide) lucide.createIcons();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(updateDashboardMetrics, 150);
-});
-
 function toggleBrandTheme() {
     const isEmerald = document.body.classList.toggle("theme-emerald");
     localStorage.setItem("lexpro_brand_theme", isEmerald ? "emerald" : "navy");
@@ -371,10 +409,6 @@ function toggleDarkMode() {
     const dmBtn = document.getElementById("dark-mode-btn");
     if (dmBtn) dmBtn.textContent = isDark ? "☀️" : "🌙";
     showToast(isDark ? "Tungi rejim (Dark Mode) yoqildi 🌙" : "Kunduzgi rejim yoqildi ☀️", "info");
-}
-
-function toggleTheme() {
-    toggleDarkMode();
 }
 
 // 1-AI VA 2-AI CHAT
@@ -400,6 +434,66 @@ function openSuggestedDoc(tplId) {
     switchTab("docs");
     openDocBuilder(tplId);
 }
+
+function renderChatMarkdown(rawText) {
+    const escaped = escapeHtml(String(rawText || ""));
+    const lines = escaped.split(/\r?\n/);
+    const out = [];
+    let inUl = false;
+    let inOl = false;
+
+    const closeLists = () => {
+        if (inUl) { out.push("</ul>"); inUl = false; }
+        if (inOl) { out.push("</ol>"); inOl = false; }
+    };
+
+    const formatInline = (s) => {
+        const codeSpans = [];
+        const withPlaceholders = s.replace(/`([^`]+)`/g, (_, code) => {
+            const idx = codeSpans.length;
+            codeSpans.push(`<code>${code}</code>`);
+            return `\u0000CODE${idx}\u0000`;
+        });
+        const formatted = withPlaceholders
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-brand-secondary font-extrabold">$1</strong>')
+            .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+        return formatted.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSpans[Number(idx)] || "");
+    };
+
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+            closeLists();
+            continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+            closeLists();
+            const level = hMatch[1].length;
+            out.push(`<h${level}>${formatInline(hMatch[2])}</h${level}>`);
+            continue;
+        }
+        const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        if (ulMatch) {
+            if (inOl) { out.push("</ol>"); inOl = false; }
+            if (!inUl) { out.push("<ul>"); inUl = true; }
+            out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+            continue;
+        }
+        const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+        if (olMatch) {
+            if (inUl) { out.push("</ul>"); inUl = false; }
+            if (!inOl) { out.push("<ol>"); inOl = true; }
+            out.push(`<li>${formatInline(olMatch[1])}</li>`);
+            continue;
+        }
+        closeLists();
+        out.push(`<p>${formatInline(trimmed)}</p>`);
+    }
+    closeLists();
+    return out.join("");
+}
+window.renderChatMarkdown = renderChatMarkdown;
 
 async function handleChatSubmit(e) {
     e.preventDefault();
@@ -446,6 +540,10 @@ async function handleChatSubmit(e) {
     box.appendChild(aiCard);
     box.scrollTop = box.scrollHeight;
 
+    const targetSessionId = (window.ChatHistory && typeof window.ChatHistory.getActiveId === "function")
+        ? window.ChatHistory.getActiveId()
+        : (localStorage.getItem("lexpro_active_chat_id") || "");
+
     const lang = localStorage.getItem("lexpro_lang") || "uz";
     let res;
     try {
@@ -460,16 +558,49 @@ async function handleChatSubmit(e) {
     const copyBtn = aiCard.querySelector(".copy-trigger");
     const suggestedTplId = suggestTemplateForQuestion(q);
 
-    if (window.ChatHistory && typeof window.ChatHistory.appendMessage === "function") {
-        window.ChatHistory.appendMessage({
-            role: "ai",
-            text: answerText,
-            sources: sourcesList,
-            suggestedTplId
-        });
+    const currentActiveId = (window.ChatHistory && typeof window.ChatHistory.getActiveId === "function")
+        ? window.ChatHistory.getActiveId()
+        : (localStorage.getItem("lexpro_active_chat_id") || "");
+    const sameSession = !targetSessionId || currentActiveId === targetSessionId;
+    const aiMsg = {
+        role: "ai",
+        text: answerText,
+        sources: sourcesList,
+        suggestedTplId
+    };
+
+    if (window.ChatHistory) {
+        if (sameSession) {
+            if (typeof window.ChatHistory.appendMessage === "function") {
+                window.ChatHistory.appendMessage(aiMsg);
+            }
+        } else if (typeof window.ChatHistory.appendMessageTo === "function") {
+            window.ChatHistory.appendMessageTo(targetSessionId, aiMsg);
+        } else {
+            try {
+                const raw = localStorage.getItem("lexpro_chat_sessions_v1");
+                const sessions = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(sessions)) {
+                    const target = sessions.find(s => s && s.id === targetSessionId);
+                    if (target) {
+                        target.messages = Array.isArray(target.messages) ? target.messages : [];
+                        target.messages.push({ ...aiMsg, createdAt: new Date().toISOString() });
+                        target.updatedAt = new Date().toISOString();
+                        localStorage.setItem("lexpro_chat_sessions_v1", JSON.stringify(sessions));
+                        if (typeof window.ChatHistory.renderHistoryBar === "function") {
+                            window.ChatHistory.renderHistoryBar();
+                        }
+                    }
+                }
+            } catch {}
+        }
     }
 
+    if (!sameSession) return;
+
     AIAudioManager.typeText(textEl, answerText, () => {
+        textEl.classList.add("chat-markdown");
+        textEl.innerHTML = renderChatMarkdown(answerText);
         const linksHtml = sourcesList.map(s => {
             const safeUrl = /^https?:\/\//i.test(s.url || "") ? escapeHtml(s.url) : "#";
             return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-200 text-brand-secondary font-semibold hover:underline">🔗 ${escapeHtml(s.title)}</a>`;
@@ -625,7 +756,10 @@ function updateLiveA4Preview() {
 
 function renderA4Html({ to, from, pass, phone, extra, amount }) {
     const today = new Date().toLocaleDateString("uz-UZ");
-    const sigImg = currentDocSignature ? `<img src="${currentDocSignature}" style="height:52px; display:inline-block;" />` : "_______________";
+    const safeSig = (typeof currentDocSignature === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(currentDocSignature.trim()))
+        ? currentDocSignature.trim()
+        : "";
+    const sigImg = safeSig ? `<img src="${escapeHtml(safeSig)}" style="height:52px; display:inline-block;" />` : "_______________";
 
     const safeTo = escapeHtml(to);
     const safeFrom = escapeHtml(from);
