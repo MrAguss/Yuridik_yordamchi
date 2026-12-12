@@ -1,20 +1,5 @@
 const Validators = {
-    // 1. F.I.O: faqat harf, probel va faqat o'/g' harflaridan keyin apostrof
-    sanitizeFIO(val) {
-        let out = "";
-        for (let i = 0; i < val.length; i++) {
-            const ch = val[i];
-            if (/[a-zA-Zа-яА-ЯёЁ\s]/.test(ch)) {
-                out += ch;
-            } else if ((ch === "'" || ch === "‘" || ch === "’" || ch === "ʻ") && out.length > 0) {
-                const prev = out[out.length - 1];
-                if (/[oOgG]/.test(prev)) out += "'";
-            }
-        }
-        return out.replace(/\s{2,}/g, " ");
-    },
-
-    // 2. Telefon maskasi: +998 XX XXX XX XX
+    // 1. Telefon maskasi: +998 XX XXX XX XX
     formatUzPhone(val) {
         let digits = val.replace(/\D/g, "");
         if (digits.startsWith("998")) digits = digits.slice(3);

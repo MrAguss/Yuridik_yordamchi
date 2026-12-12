@@ -169,9 +169,43 @@ def _get_chapter_context(book_id: str, chapter: str) -> tuple:
     return book["title"], chapter_title, "\n".join(lines)
 
 
+def _extract_quiz_payload(raw_text: str):
+    text = (raw_text or "").strip()
+    if not text:
+        return []
+
+    # 1. Try fenced code blocks anywhere in the response
+    for match in re.finditer(r"```(?:json)?\s*([\s\S]*?)\s*```", text, flags=re.IGNORECASE):
+        candidate = match.group(1).strip()
+        if not candidate:
+            continue
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            pass
+
+    # 2. Try direct JSON parse
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    # 3. Fallback: scan for first valid JSON array or object using raw_decode
+    decoder = json.JSONDecoder()
+    for idx, ch in enumerate(text):
+        if ch not in ("[", "{"):
+            continue
+        try:
+            parsed, _ = decoder.raw_decode(text, idx)
+            return parsed
+        except json.JSONDecodeError:
+            continue
+
+    return []
+
+
 def _parse_quiz_json(raw_text: str) -> list:
-    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_text or "").strip(), flags=re.IGNORECASE)
-    parsed = json.loads(cleaned)
+    parsed = _extract_quiz_payload(raw_text)
     if isinstance(parsed, dict) and isinstance(parsed.get("questions"), list):
         parsed = parsed["questions"]
     if not isinstance(parsed, list):
@@ -188,7 +222,7 @@ def _parse_quiz_json(raw_text: str) -> list:
         ans_raw = item.get("answer", item.get("correctIndex", 0))
         try:
             ans_idx = int(ans_raw)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             ans_idx = 0
         if ans_idx < 0 or ans_idx >= len(opts):
             ans_idx = 0
@@ -203,7 +237,11 @@ def _parse_quiz_json(raw_text: str) -> list:
 
 def generate_quiz(book_id: str = "constitution", chapter: str = "1-bob", count: int = 5, lang: str = "uz") -> dict:
     """2 ta API kalit orqali kitob va bob asosida test savollarini generatsiya qiladi."""
-    count = max(1, min(int(count or 5), 15))
+    try:
+        parsed_count = int(count if count is not None else 5)
+    except (TypeError, ValueError, OverflowError):
+        parsed_count = 5
+    count = max(1, min(parsed_count, 15))
     book_title, chapter_title, context_text = _get_chapter_context(book_id, chapter)
 
     prompt = f"""Sen O‘zbekiston huquqshunoslik va abituriyentlar uchun test tuzuvchi ekspertisan.

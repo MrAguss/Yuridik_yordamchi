@@ -2,12 +2,21 @@ import os
 import io
 import re
 import json
+import time
 import wave
 import base64
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from google import genai
 from google.genai import types
 from services.resource_store import list_resources
+
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 KB_PATH = BASE_DIR / "data" / "knowledge_base.json"
@@ -71,7 +80,6 @@ def get_gemini_models() -> list:
         os.getenv("GEMINI_MODEL", "").strip(),
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",
-        "gemini-3.5-flash-lite",
     ]
     out = []
     for m in candidates:
@@ -110,12 +118,20 @@ def search_knowledge_base(question: str, top_k: int = 5) -> list:
                     }))
 
     for res in list_resources(active_only=True):
-        res_title = res.get("title", "Admin resursi")
-        res_cat = res.get("category", "Resurs")
-        res_url = res.get("source_url") or "https://lex.uz"
-        kw_list = res.get("keywords") or []
-        summary = res.get("summary", "")
-        content = res.get("content", "") or summary
+        if not isinstance(res, dict):
+            continue
+        res_title = str(res.get("title") or "Admin resursi")
+        res_cat = str(res.get("category") or "Resurs")
+        res_url = str(res.get("source_url") or "https://lex.uz")
+        raw_kw = res.get("keywords")
+        if isinstance(raw_kw, str):
+            kw_list = [k.strip() for k in raw_kw.split(",") if k.strip()]
+        elif isinstance(raw_kw, list):
+            kw_list = [str(k).strip() for k in raw_kw if isinstance(k, (str, int, float)) and not isinstance(k, bool) and str(k).strip()]
+        else:
+            kw_list = []
+        summary = str(res.get("summary") or "")
+        content = str(res.get("content") or "") or summary
         chunks = _chunk_text(content, max_len=900) or [summary]
 
         title_norm = _norm(res_title + " " + summary)
@@ -243,7 +259,109 @@ BAZA KONTEKSTI:
     return {"success": True, "answer": fallback, "sources": sources}
 
 
-def _pcm_to_wav(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
+EDGE_VOICES = {
+    "uz": {"female": "uz-UZ-MadinaNeural", "male": "uz-UZ-SardorNeural"},
+    "ru": {"female": "ru-RU-SvetlanaNeural", "male": "ru-RU-DmitryNeural"},
+    "en": {"female": "en-US-JennyNeural", "male": "en-US-GuyNeural"},
+}
+
+_EMOJI_RE = re.compile(
+    r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0000FE00-\U0000FE0F\U0000200D]+",
+    flags=re.UNICODE,
+)
+
+_UZ_ABBR_COMMON = [
+    (re.compile(r"\bO'zR\b"), "O'zbekiston Respublikasi"),
+    (re.compile(r"\bMJtK\b"), "Ma'muriy javobgarlik to'g'risidagi kodeks"),
+    (re.compile(r"\bFHDY\b"), "Fuqarolik holati dalolatnomalarini yozish"),
+]
+
+_UZ_ABBR_UZ_ONLY = [
+    (re.compile(r"\bJK\b"), "Jinoyat kodeksi"),
+    (re.compile(r"\bFK\b"), "Fuqarolik kodeksi"),
+    (re.compile(r"\bMK\b"), "Mehnat kodeksi"),
+    (re.compile(r"\bOK\b"), "Oila kodeksi"),
+]
+
+
+def normalize_text_for_tts(text: str, lang: str = "uz") -> str:
+    """Matnni tabiiy ovozli o'qish uchun tozalaydi va yuridik qisqartmalarni kengaytiradi."""
+    cleaned = str(text or "")
+    # 1. Markdown havolalar: [label](url) -> label (ichma-ich qavslarni ham qo'llab-quvvatlaydi)
+    cleaned = re.sub(r"\[([^\]]+)\]\((?:[^()]+|\([^()]*\))+\)", r"\1", cleaned)
+    # 2. Yalang'och URL larni olib tashlash
+    cleaned = re.sub(r"https?://\S+", " ", cleaned)
+    cleaned = re.sub(r"\bwww\.\S+", " ", cleaned)
+    # 3. Markdown inline kod (`text`) ni ajratib olish (apostrofdan oldin)
+    cleaned = re.sub(r"`([^`]+)`", r"\1", cleaned)
+    # 4. O'zbek apostroflarini birxillashtirish (o' va g' aniq o'qilishi uchun)
+    cleaned = re.sub(r"[‘’ʻʼ`´]", "'", cleaned)
+    # 5. Emojilar va piktogrammalarni olib tashlash
+    cleaned = _EMOJI_RE.sub(" ", cleaned)
+    # 6. Markdown belgilari va ro'yxat belgilarini olib tashlash
+    cleaned = re.sub(r"^\s*[-+•▪◦‣⁃]+\s+", "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"[•▪◦‣⁃]", " ", cleaned)
+    cleaned = re.sub(r"[*_`#>]+", "", cleaned)
+    # 6. Yuridik qisqartmalarni kengaytirish
+    for pattern, expansion in _UZ_ABBR_COMMON:
+        cleaned = pattern.sub(expansion, cleaned)
+    if (lang or "uz").strip().lower() == "uz":
+        for pattern, expansion in _UZ_ABBR_UZ_ONLY:
+            cleaned = pattern.sub(expansion, cleaned)
+    # 7. Ortiqcha bo'shliqlarni yagona bo'shliqqa keltirish
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def split_tts_chunks(text: str, max_chars: int = 700) -> list:
+    """Matnni gap chegaralarida (so'zni kesmasdan) max_chars gacha bo'laklarga ajratadi."""
+    text = (text or "").strip()
+    if not text:
+        return []
+    if len(text) <= max_chars:
+        return [text]
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+    chunks = []
+    cur = ""
+
+    for sent in sentences:
+        if len(sent) > max_chars:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            words = sent.split()
+            word_buf = ""
+            for w in words:
+                if len(word_buf) + len(w) + (1 if word_buf else 0) <= max_chars:
+                    word_buf = f"{word_buf} {w}".strip() if word_buf else w
+                else:
+                    if word_buf:
+                        chunks.append(word_buf)
+                    if len(w) > max_chars:
+                        for i in range(0, len(w), max_chars):
+                            chunks.append(w[i:i + max_chars])
+                        word_buf = ""
+                    else:
+                        word_buf = w
+            if word_buf:
+                cur = word_buf
+        elif len(cur) + len(sent) + (1 if cur else 0) <= max_chars:
+            cur = f"{cur} {sent}".strip() if cur else sent
+        else:
+            if cur:
+                chunks.append(cur)
+            cur = sent
+
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _pcm_to_wav(pcm_bytes: bytes, sample_rate: int = 24000, mime_type: str = "") -> bytes:
+    if mime_type:
+        m = re.search(r"rate=(\d+)", mime_type, re.IGNORECASE)
+        if m:
+            sample_rate = int(m.group(1))
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
         wf.setnchannels(1)
@@ -253,47 +371,154 @@ def _pcm_to_wav(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
     return buf.getvalue()
 
 
-def generate_speech_ai(text: str, voice: str = "female") -> dict:
-    """2-AI: 2 ta API kalit orqali matnni tabiiy inson ovoziga aylantiradi."""
-    voice_name = "Aoede" if voice == "female" else "Puck"
-    clean_text = re.sub(r"[*_`#]+", "", text or "").strip()[:750]
+def _merge_wav_bytes(wav_list: list) -> bytes:
+    if len(wav_list) == 1:
+        return wav_list[0]
+    out_buf = io.BytesIO()
+    params = None
+    frames = []
+    for wav_data in wav_list:
+        with wave.open(io.BytesIO(wav_data), "rb") as wf:
+            if params is None:
+                params = wf.getparams()
+            frames.append(wf.readframes(wf.getnframes()))
+    if params is None:
+        return b""
+    with wave.open(out_buf, "wb") as out_wf:
+        out_wf.setparams(params)
+        for fr in frames:
+            out_wf.writeframes(fr)
+    return out_buf.getvalue()
+
+
+def _run_async_coro(coro):
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
+async def _edge_tts_stream_chunks(chunks: list, voice_id: str) -> bytes:
+    audio_parts = []
+    for chunk in chunks:
+        communicate = edge_tts.Communicate(chunk, voice_id)
+        chunk_buf = bytearray()
+        async for msg in communicate.stream():
+            if msg.get("type") == "audio" and msg.get("data"):
+                chunk_buf.extend(msg["data"])
+        if chunk_buf:
+            audio_parts.append(bytes(chunk_buf))
+    return b"".join(audio_parts)
+
+
+def _synthesize_edge_tts(chunks: list, voice: str, lang: str) -> bytes:
+    if edge_tts is None:
+        raise RuntimeError("edge-tts paketi o'rnatilmagan")
+    lang_key = lang if lang in EDGE_VOICES else "uz"
+    voice_key = "male" if voice == "male" else "female"
+    voice_id = EDGE_VOICES[lang_key][voice_key]
+    return _run_async_coro(_edge_tts_stream_chunks(chunks, voice_id))
+
+
+def generate_speech_ai(text: str, voice: str = "female", lang: str = "uz") -> dict:
+    """2-AI: edge-tts (asosiy) va Gemini TTS (zaxira) orqali matnni tabiiy ovozga aylantiradi."""
+    norm_lang = (lang or "uz").strip().lower()
+    if norm_lang not in EDGE_VOICES:
+        norm_lang = "uz"
+    norm_voice = "male" if (voice or "female").strip().lower() == "male" else "female"
+
+    clean_text = normalize_text_for_tts(text, lang=norm_lang)
+    if not clean_text:
+        return {
+            "success": False,
+            "audio_base64": "",
+            "mime_type": "audio/mpeg",
+            "message": "O'qish uchun matn topilmadi."
+        }
+
+    all_chunks = split_tts_chunks(clean_text, max_chars=700)
+    chunks = []
+    total_len = 0
+    truncated = False
+    for ch in all_chunks:
+        if chunks and total_len + len(ch) > 2500:
+            truncated = True
+            break
+        chunks.append(ch)
+        total_len += len(ch)
+
+    # 1. Asosiy tabiiy neyron ovoz: edge-tts (vaqtinchalik uzilishlarda 1 marta qayta urinish)
+    for attempt in range(2):
+        try:
+            mp3_bytes = _synthesize_edge_tts(chunks, voice=norm_voice, lang=norm_lang)
+            if mp3_bytes:
+                return {
+                    "success": True,
+                    "audio_base64": base64.b64encode(mp3_bytes).decode("utf-8"),
+                    "mime_type": "audio/mpeg",
+                    "engine": "edge-tts",
+                    "truncated": bool(truncated),
+                }
+        except Exception as e:
+            print(f"[TTS Warning] edge-tts xatolik (urinish {attempt + 1}/2): {e}")
+        if attempt == 0:
+            time.sleep(0.2)
+
+    # 2. Zaxira: Gemini TTS (agar API kalitlari sozlangan bo'lsa)
+    voice_name = "Aoede" if norm_voice == "female" else "Puck"
+    lang_names = {"uz": "Uzbek", "ru": "Russian", "en": "English"}
+    lang_label = lang_names.get(norm_lang, "Uzbek")
 
     for idx, api_key in enumerate(get_gemini_keys(), start=1):
         try:
             client = genai.Client(api_key=api_key)
-            resp = client.models.generate_content(
-                model="gemini-2.5-flash-preview-tts",
-                contents=clean_text,
-                config=types.GenerateContentConfig(
-                    response_modalities=["AUDIO"],
-                    speech_config=types.SpeechConfig(
-                        voice_config=types.VoiceConfig(
-                            prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name)
+            wav_parts = []
+            for chunk in chunks:
+                prompt = (
+                    f"Read the following {lang_label} legal text clearly, naturally, "
+                    f"and at a steady pace without robotic cadence:\n\n{chunk}"
+                )
+                resp = client.models.generate_content(
+                    model="gemini-2.5-flash-preview-tts",
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_modalities=["AUDIO"],
+                        speech_config=types.SpeechConfig(
+                            voice_config=types.VoiceConfig(
+                                prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name)
+                            )
                         )
                     )
                 )
-            )
-            candidates = getattr(resp, "candidates", None) or []
-            parts = candidates[0].content.parts if candidates and candidates[0].content else []
-            inline = getattr(parts[0], "inline_data", None) if parts else None
-            if not inline or not inline.data:
-                raise ValueError("Audio ma'lumot qaytarilmadi")
-            raw = inline.data
-            mime = inline.mime_type or "audio/wav"
-            if "pcm" in mime.lower() or not raw.startswith(b"RIFF"):
-                raw = _pcm_to_wav(raw)
-                mime = "audio/wav"
-            return {
-                "success": True,
-                "audio_base64": base64.b64encode(raw).decode("utf-8"),
-                "mime_type": mime
-            }
+                candidates = getattr(resp, "candidates", None) or []
+                parts = candidates[0].content.parts if candidates and candidates[0].content else []
+                inline = getattr(parts[0], "inline_data", None) if parts else None
+                if not inline or not inline.data:
+                    raise ValueError("Audio ma'lumot qaytarilmadi")
+                raw = inline.data
+                mime = inline.mime_type or "audio/wav"
+                if "pcm" in mime.lower() or not raw.startswith(b"RIFF"):
+                    raw = _pcm_to_wav(raw, mime_type=mime)
+                wav_parts.append(raw)
+
+            combined_wav = _merge_wav_bytes(wav_parts)
+            if combined_wav:
+                return {
+                    "success": True,
+                    "audio_base64": base64.b64encode(combined_wav).decode("utf-8"),
+                    "mime_type": "audio/wav",
+                    "engine": "gemini-tts",
+                    "truncated": bool(truncated),
+                }
         except Exception as e:
             print(f"[TTS Warning] {idx}-API kalitda xatolik: {e}")
 
     return {
         "success": False,
         "audio_base64": "",
-        "mime_type": "audio/wav",
-        "message": "GEMINI_API_KEY_1 va GEMINI_API_KEY_2 sozlanmagan yoki limit tugagan."
+        "mime_type": "audio/mpeg",
+        "message": "Ovozli o'qish xizmati (edge-tts va Gemini TTS) hozircha ishlamadi. Internet aloqasi yoki GEMINI_API_KEY sozlamalarini tekshiring."
     }
+

@@ -322,7 +322,8 @@ Javobni ikki qismda ber:
         const btn = document.createElement("button");
         btn.id = "admin-mode-floating-btn";
         btn.type = "button";
-        btn.className = "fixed bottom-20 right-4 z-[9000] px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-2xl border border-emerald-300 flex items-center gap-1.5 hover:bg-emerald-400 transition";
+        btn.setAttribute("aria-label", "Admin Panelni ochish");
+        btn.className = "fixed top-20 right-4 md:top-auto md:bottom-24 z-[9000] px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-2xl border border-emerald-300 flex items-center gap-1.5 hover:bg-emerald-400 transition";
         btn.innerHTML = "🛡️ <span>Admin Panel</span>";
         btn.onclick = openAdminDrawer;
         document.body.appendChild(btn);
